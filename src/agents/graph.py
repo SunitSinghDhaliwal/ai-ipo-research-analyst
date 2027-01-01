@@ -9,7 +9,7 @@ RETRIEVAL_DIR = PROJECT_ROOT / "src" / "retrieval"
 GENERATION_DIR = PROJECT_ROOT / "src" / "generation"
 AGENTS_DIR = PROJECT_ROOT / "src" / "agents"
 
-for p in [str(PROJECT_ROOT), str(RETRIEVAL_DIR), str(GENERATION_DIR), str(AGENTS_DIR)]:
+for p in [str(PROJECT_ROOT), str(RETRIEVAL_DIR), str(GENERATION_DIR), str(AGENTS_DIR), str(PROJECT_ROOT / "api")]:
     if p not in sys.path:
         sys.path.insert(0, p)
 
@@ -17,6 +17,7 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
 from langgraph.graph import StateGraph, START, END
+from ipo_core.verify import verify_answer
 from state import IPOAgentState
 from router import router_node
 from hybrid_retriever import retrieve
@@ -220,6 +221,25 @@ def _lookup_company(ipo_id: str):
     return name, docs
 
 
+def _merge_calculations(*results: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Calculations from several agent runs, without repeats."""
+    items, seen = [], set()
+    for r in results:
+        for c in (r.get("verified_calculations") or {}).get("items", []):
+            key = (c["metric"], c["from_period"], c["to_period"])
+            if key not in seen:
+                seen.add(key)
+                items.append(c)
+    return {"method": "deterministic_python", "items": items, "missing": [], "available": []} if items else None
+
+
+def verification_node(state: IPOAgentState) -> Dict[str, Any]:
+    """Last step on every route: check the answer's numbers and citations against its evidence."""
+    if state.get("error"):
+        return {"verification": None}
+    return {"verification": verify_answer(state.get("answer", ""), state.get("sources", []), state.get("calculation"))}
+
+
 def summary_node(state: IPOAgentState, llm: Optional[Any] = None) -> Dict[str, Any]:
     """
     Day 9 Executive IPO Summary:
@@ -261,6 +281,7 @@ def summary_node(state: IPOAgentState, llm: Optional[Any] = None) -> Dict[str, A
 
     # When multiple filings are available (HDBFS), collect comparative evidence from existing financial agent
     comp_evidence = ""
+    comp_res: Dict[str, Any] = {}
     comp_sources = []
     if {"DRHP", "RHP"} <= available_docs:
         comp_res = run_financial_agent(f"Compare financial metrics and updates between DRHP and RHP for {company_name}", top_k=3, document_target="comparative", ipo_id=ipo_id, llm=llm)
@@ -335,6 +356,7 @@ def summary_node(state: IPOAgentState, llm: Optional[Any] = None) -> Dict[str, A
         "document_target": doc_target,
         "context": summary_context,
         "answer": answer,
+        "calculation": _merge_calculations(fin_res, comp_res),
         "sources": all_sources,
         "error": None
     }
@@ -399,12 +421,10 @@ def build_ipo_graph(top_k: int = 5, use_reranker: bool = True, llm: Optional[Any
         }
     )
 
-    # Specialized agents handle their own pipeline and route to END
-    workflow.add_edge("financial", END)
-    workflow.add_edge("risk", END)
-    workflow.add_edge("litigation", END)
-    workflow.add_edge("related_party", END)
-    workflow.add_edge("summary", END)
+    # Specialized agents handle their own pipeline; every route ends at verification
+    workflow.add_node("verify", verification_node)
+    for r in ["financial", "risk", "litigation", "related_party", "summary"]:
+        workflow.add_edge(r, "verify")
 
     # Remaining routes converge into existing hybrid retriever
     for r in ["general", "ambiguous", "multi_intent"]:
@@ -412,7 +432,8 @@ def build_ipo_graph(top_k: int = 5, use_reranker: bool = True, llm: Optional[Any
 
     workflow.add_edge("retrieval", "context_builder")
     workflow.add_edge("context_builder", "generation")
-    workflow.add_edge("generation", END)
+    workflow.add_edge("generation", "verify")
+    workflow.add_edge("verify", END)
 
     return workflow.compile()
 
@@ -442,6 +463,8 @@ def run_ipo_agent(
         "context": "",
         "answer": "",
         "sources": [],
+        "calculation": None,
+        "verification": None,
         "error": None
     }
     final_state = graph.invoke(initial_state)

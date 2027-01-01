@@ -22,6 +22,7 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
 from ipo_core.facts import compute, fact_sources, load_facts, prompt_block, years_in_query
+from ipo_core.filing_diff import cached_comparison, comparison_calculation, comparison_prompt
 from ipo_core.figures import CONCEPT_NAMES, column_periods, detect_unit, is_full_year, row_values
 from hybrid_retriever import retrieve
 from context_builder import build_context, extract_source_metadata
@@ -908,7 +909,6 @@ PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 
 def comparison_block(ipo_id: Optional[str]) -> str:
     """Rule-based DRHP vs RHP findings as text, so the model describes real changes instead of guessing them."""
-    from ipo_core.filing_diff import comparison_prompt
     return comparison_prompt(PROCESSED_DIR, ipo_id) if ipo_id else ""
 
 
@@ -990,6 +990,10 @@ def run_financial_agent(
     default_unit = fact_findings[0].unit if fact_findings else "₹ million"
     findings = fact_findings + extract_financial_findings_from_context(context_str, default_unit)
     calculation = compute(query, facts, ["revenue", "pat"])
+    if document_target == "comparative" and ipo_id:
+        comparison = cached_comparison(PROCESSED_DIR, ipo_id)
+        if comparison:
+            calculation = comparison_calculation(comparison)
     known_ids = {m["source_id"] for m in sources_metadata}
     extra_sources = [m for m in fact_sources(calculation, PROCESSED_DIR, ipo_id, document_target) if m["source_id"] not in known_ids]
     sources_metadata = sources_metadata + extra_sources

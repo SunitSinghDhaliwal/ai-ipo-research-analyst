@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 # Project root path resolution
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(BASE_DIR / "src"))
 sys.path.insert(0, str(BASE_DIR / "src" / "tools"))
 
@@ -18,6 +19,10 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+
+from ipo_core.facts import compute, fact_sources, load_facts, prompt_block
+from ipo_core.filing_diff import cached_comparison, comparison_calculation, comparison_prompt
+from ipo_core.verify import verify_answer
 
 # Try importing local financial calculator; provide pure-Python fallback if unavailable
 try:
@@ -82,6 +87,7 @@ class ResearchResponse(BaseModel):
     route_confidence: Optional[float] = None
     route_reasoning: Optional[str] = None
     calculation: Optional[Dict[str, Any]] = None
+    verification: Optional[Dict[str, Any]] = None
     error: Optional[str] = None
 
 
@@ -549,7 +555,7 @@ async def research(req: ResearchRequest):
             "section": sec,
             "section_path": sec,
             "content_type": content_type,
-            "text": text[:EXCERPT_CHARS]
+            "text": text  # the UI collapses long excerpts; verification needs what the model saw
         })
         context_text += f"\n--- [Source: {sid}, Page: {page}, Type: {doc_type}, Content: {content_type}] ---\n{text}\n"
 
@@ -604,21 +610,26 @@ async def research(req: ResearchRequest):
         # Financial questions: LLM extracts figures, Python does ALL the arithmetic
         calculation = None
         calc_block = ""
-        if route in ("financial", "summary") and context_text:
-            figures = extract_financial_figures(client, os.getenv("GROQ_EXTRACT_MODEL", "openai/gpt-oss-20b"), query, context_text, company_name)
-            calcs = compute_financial_calculations(figures)
-            if calcs:
-                calculation = {"method": "deterministic_python", "items": calcs}
-                calc_lines = [
-                    f"- {c['metric']} {c['from_period']} -> {c['to_period']}: change = {c['abs_change']:,} {c['unit']}; {c['formula']} "
-                    f"[{c['citations'][0]['source_id']}, Page {c['citations'][0]['page']}] "
-                    f"[{c['citations'][1]['source_id']}, Page {c['citations'][1]['page']}]"
-                    for c in calcs
-                ]
-                calc_block = (
-                    "\n\nVERIFIED CALCULATIONS (computed in Python from the cited figures):\n"
-                    + "\n".join(calc_lines)
-                )
+        if (route in ("financial", "summary") or target == "comparative") and context_text:
+            # Figures come from the filing's own tables, cross-checked in ipo_core. The model is only
+            # asked to extract numbers when the question is about a metric that is not covered there.
+            processed = _processed_dir()
+            if target == "comparative":
+                comparison = cached_comparison(processed, ipo_id)
+                if comparison:
+                    calculation = comparison_calculation(comparison)
+                    calc_block = "\n\n" + comparison_prompt(processed, ipo_id)
+            else:
+                calculation = compute(query, load_facts(processed, ipo_id, target), ["revenue", "pat"] if route == "summary" else None)
+                calc_block = "\n\n" + prompt_block(calculation)
+                if not calculation["items"] and not calculation["missing"]:
+                    figures = extract_financial_figures(client, os.getenv("GROQ_EXTRACT_MODEL", "openai/gpt-oss-20b"), query, context_text, company_name)
+                    calculation = {"method": "llm_extracted", "items": compute_financial_calculations(figures), "missing": []}
+                    calc_block = "\n\nCALCULATIONS (computed in Python from figures in the excerpts):\n" + "\n".join(
+                        f"- {c['metric']} {c['from_period']} -> {c['to_period']}: {c['formula']}" for c in calculation["items"])
+            if calculation and calculation["items"]:
+                known = {s["source_id"] for s in sources}
+                sources += [f for f in fact_sources(calculation, processed, ipo_id, target) if f["source_id"] not in known]
             system_prompt += (
                 "\n7. NO ARITHMETIC: Do not compute any differences, growth rates, margins or ratios yourself. "
                 "Use only the VERIFIED CALCULATIONS provided, copied exactly. If a calculation is not provided, "
@@ -665,7 +676,7 @@ async def research(req: ResearchRequest):
 
         msg = completion.choices[0].message
         answer = re.sub(r"<think>.*?</think>", "", msg.content or "", flags=re.DOTALL).strip() \
-            or getattr(msg, "reasoning", None) or "No answer generated."
+            or "No answer generated. Please try again."
 
         return ResearchResponse(
             query=query,
@@ -675,6 +686,7 @@ async def research(req: ResearchRequest):
             answer=answer,
             sources=sources,
             calculation=calculation,
+            verification=verify_answer(answer, sources, calculation),
             route_confidence=0.95,
             route_reasoning=f"Handled via {route} pipeline on {company_name} (Model: {used_model})."
         )
@@ -689,6 +701,14 @@ async def research(req: ResearchRequest):
             sources=sources,
             error=str(e)
         )
+
+
+@app.get("/api/compare/{ipo_id}")
+def compare(ipo_id: str):
+    report = cached_comparison(_processed_dir(), ipo_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="This company needs both a DRHP and an RHP to compare.")
+    return report
 
 
 @app.post("/api/upload")

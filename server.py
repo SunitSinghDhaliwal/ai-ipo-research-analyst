@@ -28,6 +28,7 @@ from graph import run_ipo_agent
 import hybrid_retriever
 from bm25_retriever import load_all_documents, build_bm25_index
 from ingest_ipo import run_pipeline
+from ipo_core.filing_diff import cached_comparison
 from registry import clean_ipo_id as normalise_ipo_id
 
 app = FastAPI(
@@ -71,6 +72,8 @@ class ResearchResponse(BaseModel):
     sources: List[Dict[str, Any]] = []
     route_confidence: Optional[float] = None
     route_reasoning: Optional[str] = None
+    calculation: Optional[Dict[str, Any]] = None
+    verification: Optional[Dict[str, Any]] = None
     error: Optional[str] = None
 
 
@@ -182,6 +185,21 @@ def discover_all_companies() -> List[Dict[str, Any]]:
     return list(companies_dict.values())
 
 
+PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+RAW_DIR = PROJECT_ROOT / "data" / "raw"
+_RAW_FOLDERS = {"hdbfs_ipo": "hdb_financial_services"}
+
+
+def find_pdf(ipo_id: str, doc_type: str) -> Optional[Path]:
+    if doc_type.lower() not in ("drhp", "rhp") or not ipo_id.replace("_", "").isalnum():
+        return None
+    if ipo_id == "moel_ipo" and doc_type.lower() == "drhp":
+        candidates = [RAW_DIR / "maharashtra_oil_extractions_drhp.pdf"]
+    else:
+        candidates = sorted((RAW_DIR / _RAW_FOLDERS.get(ipo_id, ipo_id) / doc_type.lower()).glob("*.pdf"))
+    return next((c for c in candidates if c.is_file()), None)
+
+
 # --------------------------------------------------
 # Endpoints
 # --------------------------------------------------
@@ -196,9 +214,11 @@ async def root():
 
 
 @app.get("/api/health")
-async def health():
+def health():
+    index = hybrid_retriever.index_health()
     return {
-        "status": "healthy",
+        "status": "healthy" if all(v["ok"] for v in index.values()) else "degraded",
+        "index": index,
         "service": "IPO Research Agent",
         "vectorstore": "Chroma (ChromaDB)",
         "retriever": "Hybrid (Dense BGE + Sparse BM25 + Cross-Encoder Reranker)"
@@ -209,6 +229,8 @@ async def health():
 def get_companies():
     """Returns list of all available IPO companies and document scopes."""
     companies = discover_all_companies()
+    for c in companies:
+        c["pdfs"] = [d for d in ("DRHP", "RHP") if find_pdf(c["ipo_id"], d)]
     return {"companies": companies}
 
 
@@ -233,6 +255,8 @@ def research(req: ResearchRequest):
             sources=final_state.get("sources", []),
             route_confidence=final_state.get("route_confidence"),
             route_reasoning=final_state.get("route_reasoning"),
+            calculation=final_state.get("calculation"),
+            verification=final_state.get("verification"),
             error=final_state.get("error")
         )
     except Exception as e:
@@ -247,6 +271,24 @@ def research(req: ResearchRequest):
             sources=[],
             error=str(e)
         )
+
+
+@app.get("/api/compare/{ipo_id}")
+def compare(ipo_id: str):
+    """Rule-based DRHP vs RHP change report."""
+    report = cached_comparison(PROCESSED_DIR, ipo_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="This company needs both a DRHP and an RHP to compare.")
+    return report
+
+
+@app.get("/api/pdf/{ipo_id}/{doc_type}")
+def filing_pdf(ipo_id: str, doc_type: str):
+    """The original filing, so a citation can open on its page. Only serves files listed here."""
+    pdf = find_pdf(ipo_id, doc_type)
+    if pdf is None:
+        raise HTTPException(status_code=404, detail="The original PDF is not stored on this server.")
+    return FileResponse(pdf, media_type="application/pdf", content_disposition_type="inline")
 
 
 @app.post("/api/upload")

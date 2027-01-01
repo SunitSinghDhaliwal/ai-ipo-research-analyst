@@ -133,7 +133,7 @@ def diff_figures(old: Dict[str, Any], new: Dict[str, Any]) -> List[Dict[str, Any
                 if prior and prior["value"] and prior["unit"] == b["unit"]:
                     growth = round((b["value"] - prior["value"]) / abs(prior["value"]) * 100, 2)
                 out.append({"metric": name, "period": period, "kind": "new_year", "drhp": None, "rhp": b,
-                            "yoy_pct": growth, "prior": prior})
+                            "yoy_pct": growth, "prior": prior, "prior_period": f"FY{int(period[2:]) - 1}"})
             elif a and b and a["unit"] == b["unit"]:
                 same = abs(a["value"] - b["value"]) < 0.051
                 out.append({"metric": name, "period": period, "kind": "unchanged" if same else "changed",
@@ -209,3 +209,15 @@ def comparison_prompt(processed_dir: Optional[Path], ipo_id: str) -> str:
         how = f"split out of DRHP risk {a['closest']['number']}" if a["related"] else "new"
         out.append(f"- RHP risk {a['number']} (RHP page {a['page']}, {how}): {a['heading'][:220]}")
     return "\n".join(out) + "\n"
+
+
+def comparison_calculation(c: Dict[str, Any]) -> Dict[str, Any]:
+    """The comparison's growth figures in the same shape as facts.compute, for display and verification."""
+    from .facts import change_item
+    items = []
+    for f in c["figures"]:
+        if f["kind"] == "new_year" and f["prior"]:
+            item = change_item(f["metric"], f["prior_period"], f["prior"], f["period"], f["rhp"])
+            if item:
+                items.append(item)
+    return {"method": "deterministic_python", "items": items, "missing": [], "available": []}
