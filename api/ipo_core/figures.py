@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
 _MONTH_COUNTS = {"three": 3, "six": 6, "nine": 9}
-_MAX_HEADER_ROWS = 7
+_MAX_HEADER_ROWS = 12
 
 
 def parse_number(cell: Any) -> Optional[float]:
@@ -201,6 +201,43 @@ def strict_concept(label: str) -> Optional[str]:
     return next((c for c, pat in _LABELS if re.fullmatch(pat, s)), None)
 
 
+_PRO_FORMA = re.compile(r"pro\s?-?\s?forma", re.I)
+
+
+def _without_pro_forma(rows: List[List[Any]], start: int) -> Tuple[List[List[Any]], bool]:
+    """
+    (rows, True) when the header says pro forma: what results might have been, not what was reported.
+    Only those columns go when the same header row also names another basis, otherwise no rows are left.
+    """
+    for r in rows[:start + 1]:
+        at = next((i for i, c in enumerate(r) if _PRO_FORMA.search(str(c or ""))), None)
+        if at is None:
+            continue
+        named = [i for i, c in enumerate(r) if i and _filled(c)]
+        if at == 0 or named == [at]:
+            return [], True
+        end = next((i for i in named if i > at), len(r))
+        return [row[:at] + row[end:] for row in rows], True
+    return rows, False
+
+
+def _unnamed_total_assets(rows: List[List[Any]], periods: Dict[int, str]) -> Optional[int]:
+    """The row printed only as "Total (C = A+B)", when A and B are non-current and current assets and the sum is right."""
+    parts: Dict[str, Dict[str, float]] = {}
+    for n, row in enumerate(rows):
+        label = re.sub(r"\s+", " ", row_label(row))
+        part = re.fullmatch(r"total (?:non ?[-–]? ?)?current assets \(([A-Z])\)", label, re.I)
+        if part:
+            parts[part.group(1).upper()] = row_values(row, periods)
+        total = re.fullmatch(r"total \([A-Z] ?= ?([A-Z]) ?\+ ?([A-Z])\)", label, re.I)
+        if total and len(parts) == 2 and {g.upper() for g in total.groups()} == set(parts):
+            a, b = parts.values()
+            got = row_values(row, periods)
+            if got and all(p in a and p in b and abs(a[p] + b[p] - v) < 0.02 for p, v in got.items()):
+                return n
+    return None
+
+
 def _in_millions(value: float, unit: str) -> float:
     return value * {"lakh": 0.1, "crore": 10, "billion": 1000}.get(unit.replace("₹", "").strip(), 1)
 
@@ -223,15 +260,21 @@ def annual_figures(tables: List[Dict[str, Any]], default_unit: str) -> Dict[str,
         periods, start = column_periods(rows)
         if not periods:
             continue
+        rows, pro_forma = _without_pro_forma(rows, start)
+        if pro_forma:
+            periods, start = column_periods(rows) if rows else ({}, 0)
+            if not periods:
+                continue
         header = " ".join(str(c) for r in rows[:start + 1] for c in r if c)
-        if re.search(r"pro\s?-?\s?forma", header, re.I):
-            continue  # what results might have been, not what was reported
         unit = detect_unit(header) or default_unit
         entries = []
-        for row in rows[start:]:
-            concept = strict_concept(row_label(row))
+        total_assets = _unnamed_total_assets(rows[start:], periods)
+        for n, row in enumerate(rows[start:]):
+            concept = "total_assets" if n == total_assets else strict_concept(row_label(row))
             if not concept:
                 continue
+            if concept == "total_income" and "income" not in row_label(row).lower():
+                concept = "total_revenue"  # used only where the filing prints no "Total income"
             for period, value in row_values(row, periods).items():
                 entries.append(((concept, period), (value, unit, t["table_id"], t["page"])))
         by_table.append((bool(re.search(r"_st\d+$", t["table_id"])), entries))
@@ -247,6 +290,14 @@ def annual_figures(tables: List[Dict[str, Any]], default_unit: str) -> Dict[str,
             continue
         for key, entry in entries:
             votes.setdefault(key, []).append(entry)
+
+    has_income = any(c == "total_income" for c, _ in votes)
+    for concept, period in [k for k in votes if k[0] == "total_revenue"]:
+        seen = votes.pop((concept, period))
+        if not has_income:
+            votes[("total_income", period)] = seen
+            if (concept, period) in stated:
+                stated[("total_income", period)] = stated[(concept, period)]
 
     out: Dict[str, Dict[str, Dict[str, Any]]] = {}
     for (concept, period), seen in votes.items():

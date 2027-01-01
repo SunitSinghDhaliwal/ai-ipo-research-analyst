@@ -8,7 +8,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       # The core has no dependencies, so these need no models, keys or installs
-      - run: python -m unittest tests/test_verification.py tests/test_uploads.py tests/test_reader.py tests/test_statements.py tests/test_fresh_filings.py
+      - run: python -m unittest tests/test_verification.py tests/test_uploads.py tests/test_reader.py tests/test_statements.py tests/test_fresh_filings.py tests/test_answer_checks.py
       - run: python evals/run.py figures
       # The public app and its handling of visitors' filings; the AI call is replaced
       - run: pip install -q -r api/requirements.txt && python -m unittest tests/test_own_filings.py tests/test_sections_and_part_years.py

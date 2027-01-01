@@ -1,10 +1,10 @@
 {
-  "commit": "b580550",
+  "commit": "aad7252",
   "summary": {
     "filings": 10,
     "figures": 199,
-    "correct": 187,
-    "not_found": 12,
+    "correct": 199,
+    "not_found": 0,
     "wrong": 0,
     "details_correct": "40/40"
   },
@@ -728,24 +728,24 @@
       "metric": "total_assets",
       "year": "FY2026",
       "want": 13485.04,
-      "got": null,
-      "result": "not found"
+      "got": 13485.04,
+      "result": "correct"
     },
     {
       "filing": "appl_rhp",
       "metric": "total_assets",
       "year": "FY2025",
       "want": 13502.22,
-      "got": null,
-      "result": "not found"
+      "got": 13502.22,
+      "result": "correct"
     },
     {
       "filing": "appl_rhp",
       "metric": "total_assets",
       "year": "FY2024",
       "want": 9659.39,
-      "got": null,
-      "result": "not found"
+      "got": 9659.39,
+      "result": "correct"
     },
     {
       "filing": "appl_rhp",
@@ -1448,24 +1448,24 @@
       "metric": "total_income",
       "year": "FY2026",
       "want": 29534.96,
-      "got": null,
-      "result": "not found"
+      "got": 29534.96,
+      "result": "correct"
     },
     {
       "filing": "acko_drhp",
       "metric": "total_income",
       "year": "FY2025",
       "want": 22746.86,
-      "got": null,
-      "result": "not found"
+      "got": 22746.86,
+      "result": "correct"
     },
     {
       "filing": "acko_drhp",
       "metric": "total_income",
       "year": "FY2024",
       "want": 17807.8,
-      "got": null,
-      "result": "not found"
+      "got": 17807.8,
+      "result": "correct"
     },
     {
       "filing": "acko_drhp",
@@ -1568,24 +1568,24 @@
       "metric": "net_worth",
       "year": "FY2026",
       "want": 18733.87,
-      "got": null,
-      "result": "not found"
+      "got": 18733.87,
+      "result": "correct"
     },
     {
       "filing": "acko_drhp",
       "metric": "net_worth",
       "year": "FY2025",
       "want": 20146.75,
-      "got": null,
-      "result": "not found"
+      "got": 20146.75,
+      "result": "correct"
     },
     {
       "filing": "acko_drhp",
       "metric": "net_worth",
       "year": "FY2024",
       "want": 22981.94,
-      "got": null,
-      "result": "not found"
+      "got": 22981.94,
+      "result": "correct"
     },
     {
       "filing": "nlc_drhp",
@@ -1720,24 +1720,24 @@
       "metric": "net_worth",
       "year": "FY2026",
       "want": 31630.61,
-      "got": null,
-      "result": "not found"
+      "got": 31630.61,
+      "result": "correct"
     },
     {
       "filing": "nlc_drhp",
       "metric": "net_worth",
       "year": "FY2025",
       "want": 1171.23,
-      "got": null,
-      "result": "not found"
+      "got": 1171.23,
+      "result": "correct"
     },
     {
       "filing": "nlc_drhp",
       "metric": "net_worth",
       "year": "FY2024",
       "want": 0.38,
-      "got": null,
-      "result": "not found"
+      "got": 0.38,
+      "result": "correct"
     },
     {
       "filing": "razorpay_drhp",
