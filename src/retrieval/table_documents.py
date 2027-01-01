@@ -123,7 +123,7 @@ def load_table_documents(tables_path=None, pages_path=None):
                     "ipo_id": table.get("ipo_id", "moel_ipo"),
                     "document_type": table.get("document_type", "DRHP"),
                     "document_version": table.get("document_version", "drhp_v1"),
-                    "filing_date": table.get("filing_date", "2024-03-20"),
+                    "filing_date": table.get("filing_date", "2026-09-13"),
                     "is_latest": table.get("is_latest", True),
                     "page": page_num,
                     "content_type": "table",

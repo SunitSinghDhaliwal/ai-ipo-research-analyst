@@ -1,0 +1,16 @@
+name: checks
+on: [push, pull_request]
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      # The core has no dependencies, so these need no models, keys or installs
+      - run: python -m unittest tests/test_verification.py tests/test_uploads.py tests/test_reader.py
+      - run: python evals/run.py figures
+      # The public app and its handling of visitors' filings; the AI call is replaced
+      - run: pip install -q -r api/requirements.txt && python -m unittest tests/test_own_filings.py
+      - name: Fail if any reference figure is read wrongly
+        run: python -c "import json; s=json.load(open('evals/results/figures.json'))['summary']; assert s['wrong']==0 and s['not_found']==0, s"

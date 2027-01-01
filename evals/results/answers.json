@@ -1,0 +1,268 @@
+{
+  "commit": "431cb7a",
+  "summary": {
+    "questions": 14,
+    "errors": 0,
+    "answerable_correct": "9/9",
+    "refusals_correct": "5/5",
+    "figures_confirmed": "82/84",
+    "citations_confirmed": "27/27",
+    "median_seconds": 2.85
+  },
+  "rows": [
+    {
+      "ipo": "hdbfs_ipo",
+      "q": "What was the company's revenue and revenue growth?",
+      "expect": [
+        "163,002.8",
+        "15.02"
+      ],
+      "result": "correct",
+      "seconds": 1.8,
+      "check": {
+        "status": "verified",
+        "citations_total": 3,
+        "citations_valid": 3,
+        "numbers_total": 22,
+        "numbers_verified": 22,
+        "issues": []
+      },
+      "answer": "**Revenue (₹ million) and Year‑on‑Year Growth**\n\n| Fiscal Year | Total Revenue (₹ million) | YoY Growth % |\n|-------------|---------------------------|--------------|\n| FY 2023 | 124,028.8 | 9.70 % |\n| FY 2024 | 141,711.2 | 14.26 % |\n| FY 2025 | 163,002.8 | 15.02 % |\n\n**Key points**\n\n- The prospectus lists “Total revenue (₹ in million)” for FY 2023, FY 2024 and FY 2025 as 124,028.8; 141,711.2; and 163,002.8 respectively [ hdbfs_rhp_p44_t1, Page 44 ].\n- Year‑on‑year growth percentages are shown directly in the same table: 9.70 % (FY 2023), 14.26 % (FY 2024) and 15.02 % (FY 2025) [ hdbfs_rhp_p44_t1, Page 44 ].\n- The “Revenue from operations” line in the financial‑transactions table repeats the same figures (124,028.8; 141,711.2; 163,002.8) and the verified calculations confirm the growth rates of +14.26 % (FY 2023 → FY 2024) and +15.02 % (FY 2024 → FY 2025) [ hdbfs_rhp_p56_t2, Page 56 ].\n\n**Conclusion**\n\nHDB Financial Services Limited’s revenue has risen steadily over the last three fiscal years, growing from ₹ 124,028.8 million in FY 2023 to ₹ 163,002.8 million in FY 2025—a cumulative increase of roughly 31 % across the period, with annual growth accelerating from 9.70 % to 15.02 %."
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "q": "Did profit after tax rise or fall in the latest year, and by how much?",
+      "expect": [
+        "11.58"
+      ],
+      "result": "correct",
+      "seconds": 1.3,
+      "check": {
+        "status": "verified",
+        "citations_total": 2,
+        "citations_valid": 2,
+        "numbers_total": 6,
+        "numbers_verified": 6,
+        "issues": []
+      },
+      "answer": "**Profit after tax in the most recent year (FY 2025) fell.**  \n\n- Restated profit after tax for FY 2025 is **₹ 21,759.2 million**, down from **₹ 24,608.4 million** in FY 2024【hdbfs_rhp_p78_t1, Page 78】.  \n- The verified calculation shows an **absolute decline of ₹ 2,849.2 million** and a **percentage decrease of 11.58 %**【hdbfs_rhp_p44_t1, Page 44】.  \n\nThus, profit after tax decreased by ₹ 2.85 billion (‑11.58 %) in the latest reporting year."
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "q": "What was the revenue growth from FY2025 to FY2026?",
+      "refuse": true,
+      "result": "correct",
+      "seconds": 29.6,
+      "check": {
+        "status": "verified",
+        "citations_total": 1,
+        "citations_valid": 1,
+        "numbers_total": 4,
+        "numbers_verified": 4,
+        "issues": []
+      },
+      "answer": "**Answer**\n\nThe prospectus does not provide the revenue‑from‑operations figure for Fiscal Year 2026, and therefore a year‑on‑year revenue growth rate from FY 2025 to FY 2026 cannot be calculated.\n\n- The only revenue data presented are for FY 2023, FY 2024 and FY 2025 (e.g., total revenue of ₹124,028.8 million in FY 2023, ₹141,711.2 million in FY 2024 and ₹163,002.8 million in FY 2025) [ hdbfs_rhp_p44_t1, Page 44 ].\n- The filing explicitly notes that “Revenue from operations for FY2026 [is] **not reported**” [ user‑provided context ].\n\n**Conclusion:** Insufficient evidence in the provided prospectus context to answer the question about revenue growth from FY 2025 to FY 2026."
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "q": "What were total assets in FY2025?",
+      "expect": [
+        "1,086,632.9"
+      ],
+      "result": "correct",
+      "seconds": 1.1,
+      "check": {
+        "status": "verified",
+        "citations_total": 1,
+        "citations_valid": 1,
+        "numbers_total": 1,
+        "numbers_verified": 1,
+        "issues": []
+      },
+      "answer": "**Total assets in FY 2025:** ₹ 1,086,632.9 million [ hdbfs_rhp_p413_c1, Page 413 ]."
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "q": "What is the size of the offer for sale by HDFC Bank?",
+      "expect": [
+        "100,000"
+      ],
+      "result": "correct",
+      "seconds": 15.1,
+      "check": {
+        "status": "verified",
+        "citations_total": 4,
+        "citations_valid": 4,
+        "numbers_total": 8,
+        "numbers_verified": 8,
+        "issues": []
+      },
+      "answer": "**Size of the Offer for Sale by HDFC Bank**\n\n- The promoter (HDFC Bank Limited) is selling **up to ₹100,000 million** of equity shares (face value ₹10 each) as the “Offer for Sale”.  \n  - This figure is stated explicitly in the prospectus tables and narrative: “aggregating up to ₹100,000.0 million” [ hdbfs_rhp_p1_c2, Page 1 ]; “Offer for Sale of up to … aggregating to ₹100,000.0 million” [ hdbfs_rhp_p148_c1, Page 148 ]; and “an Offer for Sale of up to … aggregating up to ₹100,000.0 million” [ hdbfs_rhp_p3_c3, Page 3 ].\n\n- The ₹100,000 million sale represents **approximately 80 % of the total offer size** (the combined Fresh Issue and Offer for Sale) [ hdbfs_rhp_p148_c1, Page 148 ].\n\nThus, the size of the Offer for Sale by HDFC Bank is **₹100 billion (₹100,000 million)**."
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "q": "What were Gross Stage 3 loans as a percentage of total gross loans as at March 31, 2025?",
+      "expect": [
+        "2.26"
+      ],
+      "result": "correct",
+      "seconds": 3.9,
+      "check": {
+        "status": "verified",
+        "citations_total": 1,
+        "citations_valid": 1,
+        "numbers_total": 4,
+        "numbers_verified": 4,
+        "issues": []
+      },
+      "answer": "**Gross Stage 3 Loans as a percentage of Total Gross Loans (as at 31 Mar 2025): 2.26 %**  \n\n- The prospectus table lists “Gross Stage 3 Loans as a percentage of Total Gross Loans (%)” for the three reporting dates. For 31 Mar 2025 the figure is **2.26 %** [ hdbfs_rhp_p34_c6, Page 34 ].  \n\nThus, at the end of the fiscal year 2025, Gross Stage 3 loans represented **2.26 %** of HDB Financial Services Limited’s total gross loan portfolio."
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "q": "What will the listing day gain be?",
+      "refuse": true,
+      "result": "correct",
+      "seconds": 0.9,
+      "check": {
+        "status": "not_applicable",
+        "citations_total": 0,
+        "citations_valid": 0,
+        "numbers_total": 0,
+        "numbers_verified": 0,
+        "issues": []
+      },
+      "answer": "Insufficient evidence in the provided prospectus context to answer this question."
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "q": "What is the company's cryptocurrency exposure?",
+      "refuse": true,
+      "result": "correct",
+      "seconds": 1.0,
+      "check": {
+        "status": "not_applicable",
+        "citations_total": 0,
+        "citations_valid": 0,
+        "numbers_total": 0,
+        "numbers_verified": 0,
+        "issues": []
+      },
+      "answer": "Insufficient evidence in the provided prospectus context to answer this question."
+    },
+    {
+      "ipo": "moel_ipo",
+      "q": "What was the company's revenue and revenue growth?",
+      "expect": [
+        "22,115.37",
+        "17.43"
+      ],
+      "result": "correct",
+      "seconds": 1.7,
+      "check": {
+        "status": "needs_review",
+        "citations_total": 6,
+        "citations_valid": 6,
+        "numbers_total": 30,
+        "numbers_verified": 28,
+        "issues": [
+          {
+            "type": "unsupported_number",
+            "detail": "+14.1 % does not appear in the evidence"
+          },
+          {
+            "type": "misattributed_number",
+            "detail": "18,972.25 is in the evidence, but not in the source cited beside it"
+          }
+        ]
+      },
+      "answer": "**Revenue and Revenue Growth – Maharashtra Oil Extractions Limited (Latest FY)**  \n\n| Fiscal Year | Total Revenue (₹ million) | Revenue from Operations (net) (₹ million) | Revenue Growth vs. Prior Year |\n|-------------|---------------------------|-------------------------------------------|------------------------------|\n| FY 2025 | 18,972.25 million | 18,832.99 million | +16.86 % (total) / +17.43 % (operations) |\n| FY 2026 | 22,170.94 million | 22,115.37 million | +14.1 % (total) / +17.43 % (operations) |\n\n**Key Points**\n\n1. **Total Revenue**  \n   - FY 2026 total revenue rose to ₹ 22,170.94 million from ₹ 18,972.25 million in FY 2025, an increase of ₹ 3,198.69 million, which represents a 16.86 % growth. [drhp_p464_c1, Page 464]  \n   - FY 2025 total revenue was ₹ 18,972.25 million, up from ₹ 17,449.01 million in FY 2024. [drhp_p465_c4, Page 465]\n\n2. **Revenue from Operations (net)**  \n   - FY 2026 revenue from operations (net) was ₹ 22,115.37 million, up ₹ 3,282.38 million from ₹ 18,832.99 million in FY 2025, a 17.43 % increase. [drhp_p464_c1, Page 464]  \n   - FY 2025 revenue from operations (net) was ₹ 18,832.99 million, up ₹ 1,383.98 million from ₹ 17,449.01 million in FY 2024, a 7.93 % increase. [drhp_p465_c4, Page 465]\n\n3. **Growth Direction**  \n   - The company experienced a consistent upward trajectory in both total revenue and revenue from operations over the two-year period, with the growth rate accelerating from FY 2025 to FY 2026. The verified calculations confirm the increases:  \n     - Revenue from operations FY 2025 → FY 2026: +3,282.38 million, +17.43 % [moe_p86_t1, Page 86]  \n     - Revenue from operations FY 2024 → FY 2025: +1,383.98 million, +7.93 % [moe_p86_t1, Page 86]\n\n**Conclusion**  \nMaharashtra Oil Extractions Limited reported a total revenue of ₹ 22,170.94 million in FY 2026, reflecting a 16.86 % year‑on‑year increase. Revenue from operations (net) grew by 17.43 % to ₹ 22,115.37 million, underscoring robust operational performance and a clear upward revenue trend."
+    },
+    {
+      "ipo": "moel_ipo",
+      "q": "How did profit after tax change from FY2025 to FY2026?",
+      "expect": [
+        "862.22",
+        "870.81"
+      ],
+      "result": "correct",
+      "seconds": 13.4,
+      "check": {
+        "status": "verified",
+        "citations_total": 1,
+        "citations_valid": 1,
+        "numbers_total": 4,
+        "numbers_verified": 4,
+        "issues": []
+      },
+      "answer": "**Profit‑after‑tax (PAT) change FY 2025 → FY 2026**\n\n- PAT fell from **₹870.81 million** in FY 2025 to **₹862.22 million** in FY 2026.  \n- The absolute decline is **₹8.59 million**.  \n- The percentage change is **‑0.99 %** (decrease).  \n\nThese figures are taken directly from the restated consolidated financial information table, which lists PAT for FY 2025 and FY 2026 and provides the verified calculation of the change.  \n\n**Citation**: [moe_p181_t1, Page 181]"
+    },
+    {
+      "ipo": "moel_ipo",
+      "q": "Where is the registered office of the company located?",
+      "expect": [
+        "Dhule"
+      ],
+      "result": "correct",
+      "seconds": 10.3,
+      "check": {
+        "status": "verified",
+        "citations_total": 1,
+        "citations_valid": 1,
+        "numbers_total": 2,
+        "numbers_verified": 2,
+        "issues": []
+      },
+      "answer": "The registered office of Maharashtra Oil Extractions Limited is situated at:\n\n**E‑140 MIDC, Awdhan, Dhule – 424001, Maharashtra, India**【drhp_p101_c1, Page 101】."
+    },
+    {
+      "ipo": "moel_ipo",
+      "q": "What indirect tax litigation is outstanding against the company?",
+      "expect": [
+        "16.79"
+      ],
+      "result": "correct",
+      "seconds": 9.5,
+      "check": {
+        "status": "verified",
+        "citations_total": 1,
+        "citations_valid": 1,
+        "numbers_total": 3,
+        "numbers_verified": 3,
+        "issues": []
+      },
+      "answer": "**Outstanding indirect‑tax litigation against Maharashtra Oil Extractions Limited**\n\n| Category | Number of cases | Aggregate amount (₹ million) |\n|----------|-----------------|------------------------------|\n| Indirect tax | **5** | **16.79** |\n\n- The company reports **five** pending indirect‑tax proceedings, with a total estimated exposure of **₹ 16.79 million**.  \n- No indirect‑tax cases are listed against the subsidiary or other entities within the group.\n\n**Source**  \n- Dr. H. P. – “Tax proceedings involving our Company” – Indirect Tax: 5 cases, ₹ 16.79 million – **Page 478** [drhp_p478_c1, Page 478]."
+    },
+    {
+      "ipo": "moel_ipo",
+      "q": "What was the revenue growth from FY2026 to FY2027?",
+      "refuse": true,
+      "result": "correct",
+      "seconds": 20.1,
+      "check": {
+        "status": "not_applicable",
+        "citations_total": 0,
+        "citations_valid": 0,
+        "numbers_total": 0,
+        "numbers_verified": 0,
+        "issues": []
+      },
+      "answer": "Insufficient evidence in the provided prospectus context to answer this question. The filing does not report revenue from operations for FY2027, so a revenue growth figure cannot be derived."
+    },
+    {
+      "ipo": "moel_ipo",
+      "q": "Who is the company's celebrity brand ambassador?",
+      "refuse": true,
+      "result": "correct",
+      "seconds": 0.8,
+      "check": {
+        "status": "verified",
+        "citations_total": 6,
+        "citations_valid": 6,
+        "numbers_total": 0,
+        "numbers_verified": 0,
+        "issues": []
+      },
+      "answer": "**Answer:**  \nInsufficient evidence in the provided prospectus context to answer this question. The excerpts supplied discuss the company’s marketing activities, brand‑building initiatives, advertising spend, and trade‑show participation, but they do not disclose the name of any celebrity brand ambassador for Maharashtra Oil Extractions Limited. [drhp_p305_c4, Page 305] [drhp_p53_c5, Page 53] [drhp_p278_c6, Page 278] [drhp_p278_c4, Page 278] [drhp_p54_c1, Page 54] [drhp_p54_c3, Page 54]"
+    }
+  ]
+}

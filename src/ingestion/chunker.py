@@ -6,6 +6,8 @@ import sys
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / "utils"))
+sys.path.append(str(Path(__file__).resolve().parent))
+from registry import source_prefix
 from section_detector import build_document_section_hierarchy
 
 
@@ -72,15 +74,14 @@ def create_chunks(
         doc_type = page.get("document_type", "DRHP")
         ipo_id = page.get("ipo_id", "moel_ipo")
         doc_version = page.get("document_version", f"{doc_type.lower()}_v1")
-        filing_date = page.get("filing_date", "2024-03-20")
+        filing_date = page.get("filing_date", "2026-09-13")
         is_latest = page.get("is_latest", True)
 
         for chunk_number, chunk_text in enumerate(page_chunks, start=1):
             if ipo_id == "moel_ipo":
                 chunk_id = f"{doc_type.lower()}_p{page['page']}_c{chunk_number}"
             else:
-                prefix = ipo_id.split("_")[0]
-                chunk_id = f"{prefix}_{doc_type.lower()}_p{page['page']}_c{chunk_number}"
+                chunk_id = f"{source_prefix(ipo_id, doc_type)}_p{page['page']}_c{chunk_number}"
             chunks.append({
                 "chunk_id": chunk_id,
                 "company": page["company"],

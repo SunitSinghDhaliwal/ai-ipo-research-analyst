@@ -1,0 +1,125 @@
+{
+  "commit": "f6c09df",
+  "summary": {
+    "total": 12,
+    "correct": 12,
+    "not_computed": 0,
+    "wrong": 0
+  },
+  "rows": [
+    {
+      "ipo": "hdbfs_ipo",
+      "q": "What was the company's revenue and revenue growth?",
+      "growth": [
+        "revenue",
+        "FY2024",
+        "FY2025"
+      ],
+      "result": "correct",
+      "summary": "Revenue from Operations increased by 21,291.60 ₹ million (+15.02%) from 141,711.20 ₹ million in FY2024 to 163,002.80 ₹ million in FY2025."
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "q": "What was the revenue growth from FY2025 to FY2026?",
+      "missing": true,
+      "result": "correct",
+      "summary": null
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "q": "How did profit after tax change from FY2024 to FY2025?",
+      "growth": [
+        "pat",
+        "FY2024",
+        "FY2025"
+      ],
+      "result": "correct",
+      "summary": "Profit After Tax (PAT) decreased by 2,849.20 ₹ million (-11.58%) from 24,608.40 ₹ million in FY2024 to 21,759.20 ₹ million in FY2025."
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "q": "What was the PAT margin in FY2025?",
+      "margin": [
+        "pat",
+        "FY2025"
+      ],
+      "result": "correct",
+      "summary": "PAT Margin in FY2025 was 13.35% based on Profit After Tax (PAT) of 21,759.20 ₹ million and Revenue from Operations of 163,002.80 ₹ million."
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "q": "What was the profit growth from FY2025 to FY2027?",
+      "missing": true,
+      "result": "correct",
+      "summary": null
+    },
+    {
+      "ipo": "moel_ipo",
+      "q": "What was the company's revenue and revenue growth?",
+      "growth": [
+        "revenue",
+        "FY2025",
+        "FY2026"
+      ],
+      "result": "correct",
+      "summary": "Revenue from Operations increased by 3,282.38 ₹ million (+17.43%) from 18,832.99 ₹ million in FY2025 to 22,115.37 ₹ million in FY2026."
+    },
+    {
+      "ipo": "moel_ipo",
+      "q": "How did profit after tax change from FY2025 to FY2026?",
+      "growth": [
+        "pat",
+        "FY2025",
+        "FY2026"
+      ],
+      "result": "correct",
+      "summary": "Profit After Tax (PAT) decreased by 8.59 ₹ million (-0.99%) from 870.81 ₹ million in FY2025 to 862.22 ₹ million in FY2026."
+    },
+    {
+      "ipo": "moel_ipo",
+      "q": "What was the revenue growth from FY2026 to FY2027?",
+      "missing": true,
+      "result": "correct",
+      "summary": null
+    },
+    {
+      "ipo": "moel_ipo",
+      "q": "What was the PAT margin in FY2026?",
+      "margin": [
+        "pat",
+        "FY2026"
+      ],
+      "result": "correct",
+      "summary": "PAT Margin in FY2026 was 3.90% based on Profit After Tax (PAT) of 862.22 ₹ million and Revenue from Operations of 22,115.37 ₹ million."
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "q": "What was the company's revenue and revenue growth?",
+      "growth": [
+        "revenue",
+        "FY2025",
+        "FY2026"
+      ],
+      "result": "correct",
+      "summary": "Revenue from Operations increased by 186,669.00 ₹ million (+14.56%) from 1,282,184.00 ₹ million in FY2025 to 1,468,853.00 ₹ million in FY2026."
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "q": "What was the revenue growth from FY2024 to FY2025?",
+      "growth": [
+        "revenue",
+        "FY2024",
+        "FY2025"
+      ],
+      "result": "correct",
+      "summary": "Revenue from Operations increased by 186,603.00 ₹ million (+17.03%) from 1,095,581.00 ₹ million in FY2024 to 1,282,184.00 ₹ million in FY2025."
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "q": "What was the revenue growth from FY2026 to FY2027?",
+      "missing": true,
+      "result": "correct",
+      "summary": null
+    }
+  ]
+}

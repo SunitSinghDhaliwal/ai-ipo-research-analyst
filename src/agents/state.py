@@ -29,3 +29,5 @@ class IPOAgentState(TypedDict):
     answer: str
     sources: List[Dict[str, Any]]
     error: Optional[str]
+    calculation: Optional[Dict[str, Any]]
+    verification: Optional[Dict[str, Any]]

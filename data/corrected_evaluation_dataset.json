@@ -63,8 +63,8 @@
     "query": "What related-party transactions has the company entered into with promoters and group entities?",
     "expected_ids": [
       "drhp_p71_c3",
-      "drhp_p474_c1",
-      "moe_p474_t1"
+      "drhp_p89_c1",
+      "drhp_p413_c1"
     ]
   },
   {
@@ -72,8 +72,8 @@
     "category": "Related-Party Transactions",
     "query": "Who are the promoters and promoter group entities of the company?",
     "expected_ids": [
-      "drhp_p349_c1",
-      "drhp_p349_c2",
+      "drhp_p353_c1",
+      "drhp_p354_c1",
       "moe_p7_t1"
     ]
   },

@@ -1,3 +1,4 @@
+import copy
 import os
 import sys
 import json
@@ -8,7 +9,7 @@ from dotenv import load_dotenv
 
 # Setup paths
 PROJECT_ROOT = Path(__file__).resolve().parent
-for sub in ["src", "src/agents", "src/generation", "src/retrieval", "src/tools", "src/utils", "scripts"]:
+for sub in ["api", "src", "src/ingestion", "src/agents", "src/generation", "src/retrieval", "src/tools", "src/utils", "scripts"]:
     p = str(PROJECT_ROOT / sub)
     if p not in sys.path:
         sys.path.insert(0, p)
@@ -27,6 +28,9 @@ from graph import run_ipo_agent
 import hybrid_retriever
 from bm25_retriever import load_all_documents, build_bm25_index
 from ingest_ipo import run_pipeline
+from ipo_core.filing_diff import cached_comparison
+from registry import clean_ipo_id as normalise_ipo_id
+import index as lite  # the endpoints for a visitor's own filings are the same in both versions
 
 app = FastAPI(
     title="IPO Research Agent API",
@@ -42,6 +46,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+MAX_UPLOAD_BYTES = 100 * 2**20
 
 STATIC_DIR = PROJECT_ROOT / "static"
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
@@ -67,6 +73,8 @@ class ResearchResponse(BaseModel):
     sources: List[Dict[str, Any]] = []
     route_confidence: Optional[float] = None
     route_reasoning: Optional[str] = None
+    calculation: Optional[Dict[str, Any]] = None
+    verification: Optional[Dict[str, Any]] = None
     error: Optional[str] = None
 
 
@@ -124,7 +132,7 @@ def discover_all_companies() -> List[Dict[str, Any]]:
     Discovers all ingested companies from data/processed directory,
     merging known metadata with any newly uploaded/ingested IPOs.
     """
-    companies_dict = dict(KNOWN_COMPANIES)
+    companies_dict = copy.deepcopy(KNOWN_COMPANIES)
     processed_dir = PROJECT_ROOT / "data" / "processed"
 
     if processed_dir.exists():
@@ -178,6 +186,21 @@ def discover_all_companies() -> List[Dict[str, Any]]:
     return list(companies_dict.values())
 
 
+PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+RAW_DIR = PROJECT_ROOT / "data" / "raw"
+_RAW_FOLDERS = {"hdbfs_ipo": "hdb_financial_services"}
+
+
+def find_pdf(ipo_id: str, doc_type: str) -> Optional[Path]:
+    if doc_type.lower() not in ("drhp", "rhp") or not ipo_id.replace("_", "").isalnum():
+        return None
+    if ipo_id == "moel_ipo" and doc_type.lower() == "drhp":
+        candidates = [RAW_DIR / "maharashtra_oil_extractions_drhp.pdf"]
+    else:
+        candidates = sorted((RAW_DIR / _RAW_FOLDERS.get(ipo_id, ipo_id) / doc_type.lower()).glob("*.pdf"))
+    return next((c for c in candidates if c.is_file()), None)
+
+
 # --------------------------------------------------
 # Endpoints
 # --------------------------------------------------
@@ -191,10 +214,29 @@ async def root():
     return FileResponse(index_file)
 
 
+@app.get("/reader.js")
+def reader_script():
+    return FileResponse(STATIC_DIR / "reader.js", media_type="text/javascript")
+
+
+app.get("/api/reader")(lite.reader)
+app.post("/api/own/research", response_model=lite.ResearchResponse)(lite.research_own)
+app.post("/api/own/compare")(lite.compare_own)
+
+
+_health_cache: Dict[str, Any] = {}
+
+
 @app.get("/api/health")
-async def health():
+def health():
+    # Counting vectors takes a moment and health is polled, so reuse the result until the corpus changes
+    n = len(hybrid_retriever.documents)
+    if _health_cache.get("n") != n:
+        _health_cache.update(n=n, index=hybrid_retriever.index_health())
+    index = _health_cache["index"]
     return {
-        "status": "healthy",
+        "status": "healthy" if all(v["ok"] for v in index.values()) else "degraded",
+        "index": index,
         "service": "IPO Research Agent",
         "vectorstore": "Chroma (ChromaDB)",
         "retriever": "Hybrid (Dense BGE + Sparse BM25 + Cross-Encoder Reranker)"
@@ -202,14 +244,16 @@ async def health():
 
 
 @app.get("/api/companies")
-async def get_companies():
+def get_companies():
     """Returns list of all available IPO companies and document scopes."""
     companies = discover_all_companies()
+    for c in companies:
+        c["pdfs"] = [d for d in ("DRHP", "RHP") if find_pdf(c["ipo_id"], d)]
     return {"companies": companies}
 
 
 @app.post("/api/research", response_model=ResearchResponse)
-async def research(req: ResearchRequest):
+def research(req: ResearchRequest):
     """
     Executes grounded research query through the LangGraph pipeline.
     Preserves document scoping and cross-IPO isolation.
@@ -229,6 +273,8 @@ async def research(req: ResearchRequest):
             sources=final_state.get("sources", []),
             route_confidence=final_state.get("route_confidence"),
             route_reasoning=final_state.get("route_reasoning"),
+            calculation=final_state.get("calculation"),
+            verification=final_state.get("verification"),
             error=final_state.get("error")
         )
     except Exception as e:
@@ -245,8 +291,26 @@ async def research(req: ResearchRequest):
         )
 
 
+@app.get("/api/compare/{ipo_id}")
+def compare(ipo_id: str):
+    """Rule-based DRHP vs RHP change report."""
+    report = cached_comparison(PROCESSED_DIR, ipo_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="This company needs both a DRHP and an RHP to compare.")
+    return report
+
+
+@app.get("/api/pdf/{ipo_id}/{doc_type}")
+def filing_pdf(ipo_id: str, doc_type: str):
+    """The original filing, so a citation can open on its page. Only serves files listed here."""
+    pdf = find_pdf(ipo_id, doc_type)
+    if pdf is None:
+        raise HTTPException(status_code=404, detail="The original PDF is not stored on this server.")
+    return FileResponse(pdf, media_type="application/pdf", content_disposition_type="inline")
+
+
 @app.post("/api/upload")
-async def upload_document(
+def upload_document(
     file: UploadFile = File(...),
     company: str = Form(...),
     ipo_id: str = Form(...),
@@ -258,10 +322,17 @@ async def upload_document(
     Uploads and indexes a new IPO prospectus PDF into Chroma and BM25 knowledge base.
     Uses the existing generalized ingestion pipeline without modifying backend architecture.
     """
-    if not file.filename.lower().endswith(".pdf"):
+    if not (file.filename or "").lower().endswith(".pdf") or file.file.read(5) != b"%PDF-":
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
+    file.file.seek(0, 2)
+    if file.file.tell() > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail=f"PDF is larger than {MAX_UPLOAD_BYTES // 2**20} MB.")
+    file.file.seek(0)
 
-    clean_ipo_id = ipo_id.strip().lower().replace(" ", "_")
+    try:
+        clean_ipo_id = normalise_ipo_id(ipo_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     clean_doc_type = doc_type.strip().upper()
     if clean_doc_type not in ["DRHP", "RHP"]:
         raise HTTPException(status_code=400, detail="Document type must be 'DRHP' or 'RHP'.")
@@ -273,7 +344,7 @@ async def upload_document(
     # 1. Save uploaded PDF
     raw_dir = PROJECT_ROOT / "data" / "raw" / clean_ipo_id / clean_doc_type.lower()
     raw_dir.mkdir(parents=True, exist_ok=True)
-    pdf_path = raw_dir / file.filename
+    pdf_path = raw_dir / f"{clean_ipo_id}_{clean_doc_type.lower()}.pdf"  # never trust the uploaded name
 
     with open(pdf_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)

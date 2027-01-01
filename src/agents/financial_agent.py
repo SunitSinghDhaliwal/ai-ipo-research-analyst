@@ -15,10 +15,15 @@ AGENTS_DIR = PROJECT_ROOT / "src" / "agents"
 for p in [str(PROJECT_ROOT), str(RETRIEVAL_DIR), str(GENERATION_DIR), str(TOOLS_DIR), str(AGENTS_DIR)]:
     if p not in sys.path:
         sys.path.insert(0, p)
+if str(PROJECT_ROOT / "api") not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT / "api"))
 
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
+from ipo_core.facts import compute, fact_sources, load_facts, prompt_block, years_in_query
+from ipo_core.filing_diff import cached_comparison, comparison_calculation, comparison_prompt
+from ipo_core.figures import CONCEPT_NAMES, column_periods, detect_unit, is_full_year, row_values
 from hybrid_retriever import retrieve
 from context_builder import build_context, extract_source_metadata
 from llm_generator import get_chat_llm
@@ -203,6 +208,9 @@ def normalize_financial_concept(label: str) -> Optional[str]:
     cleaned_label = clean_text(label)
     if not cleaned_label:
         return None
+    # "Total revenue from operations" is the operating top line, not total income
+    if "revenue from operations" in cleaned_label:
+        return "revenue"
 
     for concept, syns in FINANCIAL_CONCEPT_SYNONYMS.items():
         for syn in syns:
@@ -371,7 +379,7 @@ def financial_retrieve(
 # Generalized Financial Data Extraction Engine
 # --------------------------------------------------
 
-def extract_financial_findings_from_context(context_str: str) -> List[FinancialFinding]:
+def extract_financial_findings_from_context(context_str: str, default_unit: str = "₹ million") -> List[FinancialFinding]:
     """
     Extracts structured financial findings from retrieved DRHP context without hardcoding.
     Parses both structured markdown/table blocks and narrative text blocks.
@@ -406,108 +414,34 @@ def extract_financial_findings_from_context(context_str: str) -> List[FinancialF
         lines = block.splitlines()
         peer_table = is_peer_comparison_block(lines)
 
-        # 2. Identify period sequence from table header lines
-        header_periods: List[str] = []
-        # Table blocks start with ~9 metadata lines (Filing, Source ID, Page, ...), so scan further than that
-        for line in lines[:25]:
-            if line.startswith("Headers:") or line.startswith("Row 1:"):
-                # Search for year tokens in the header line
-                matches = re.findall(r"\b(?:fiscal\s*|fy\s*)?(202\d|2\d)\b", line, re.IGNORECASE)
-                if len(matches) >= 2:
-                    for m in matches:
-                        p = f"FY20{m}" if len(m) == 2 else f"FY{m}"
-                        if p not in header_periods:
-                            header_periods.append(p)
-                    if header_periods:
-                        break
-
-        # Single period fallback for balance sheet/indebtedness tables (e.g. 'March 31, 2026')
-        if not header_periods:
-            for line in lines[:5]:
-                p = normalize_fiscal_period(line)
-                if p and p not in header_periods:
-                    header_periods.append(p)
-                    break
-
-        # 3. Parse table rows
+        # 2. Rebuild the table grid and tie each column to the period printed above it
+        grid: List[List[Optional[str]]] = []
         for line in lines:
-            line_str = line.strip()
-            if not line_str.startswith("Row "):
-                continue
+            m = re.match(r"\s*(?:Headers|Row \d+):(.*)$", line)
+            if m:
+                grid.append([None if c.strip() in ("", "-") else c.strip() for c in m.group(1).split("|")])
+        periods, first_data = column_periods(grid) if grid else ({}, 0)
+        unit = detect_unit(" ".join(c for r in grid[:first_data + 1] for c in r if c)) or default_unit
 
-            parts = line_str.split(":", 1)
-            if len(parts) < 2:
-                continue
-
-            # Split cells by table pipe delimiter
-            cells = [c.strip() for c in parts[1].split("|")]
-            # Filter empty or spacer cells
-            meaningful_cells = [c for c in cells if c not in ["", "-"]]
-            if not meaningful_cells:
-                continue
-
-            raw_label = meaningful_cells[0]
-            if peer_table or is_ratio_label(raw_label):
+        # 3. Read rows. A value whose year is not stated in the table is dropped, never assumed.
+        for row in grid[first_data:]:
+            raw_label = next((c for c in row[:3] if c and re.search(r"[A-Za-z]{2}", c)), "")
+            if peer_table or not raw_label or is_ratio_label(raw_label):
                 continue
             concept = normalize_financial_concept(raw_label)
             if not concept:
                 continue
-
-            canonical_name = CANONICAL_METRIC_NAMES.get(concept, raw_label)
-
-            # Extract numeric cells in the row
-            num_cells = []
-            for c in meaningful_cells[1:]:
-                # Percentage / multiple cells (e.g. "20.06%", "0.36x") sit next to amounts; skip them
-                if "%" in c or re.fullmatch(r"\(?-?[\d.,]+\)?\s*x", c.strip(), re.IGNORECASE):
-                    continue
-                if c.strip().lower() in ("%", "# of times", "times", "₹ millions", "₹ million", "units"):
-                    continue
-                val = parse_financial_number(c)
-                if val is not None:
-                    num_cells.append(val)
-
-            if not num_cells:
-                continue
-
-            # More numbers than fiscal periods means the columns can't be mapped safely to years
-            if header_periods and len(num_cells) > len(header_periods) + 1:
-                continue
-
-            # If header periods match the number of numeric cells, map sequentially
-            if header_periods:
-                pairs = list(zip(header_periods, num_cells))
-                for period, val in pairs:
-                    key = (concept, period, raw_label, source_id, doc_type)
-                    if key not in seen_keys:
-                        seen_keys.add(key)
-                        findings.append(FinancialFinding(
-                            metric=canonical_name,
-                            concept=concept,
-                            raw_label=raw_label,
-                            period=period,
-                            value=val,
-                            unit="₹ million",
-                            source_id=source_id,
-                            page=page,
-                            is_restated=True,
-                            document_type=doc_type,
-                            is_latest=is_latest
-                        ))
-            else:
-                # Default to FY2026 if single number found in single-period context
-                val = num_cells[0]
-                period = "FY2026"
+            for period, val in row_values(row, periods).items():
                 key = (concept, period, raw_label, source_id, doc_type)
                 if key not in seen_keys:
                     seen_keys.add(key)
                     findings.append(FinancialFinding(
-                        metric=canonical_name,
+                        metric=CANONICAL_METRIC_NAMES.get(concept, raw_label),
                         concept=concept,
                         raw_label=raw_label,
                         period=period,
                         value=val,
-                        unit="₹ million",
+                        unit=detect_unit(raw_label) or unit,
                         source_id=source_id,
                         page=page,
                         is_restated=True,
@@ -517,7 +451,7 @@ def extract_financial_findings_from_context(context_str: str) -> List[FinancialF
 
         # 4. Extract explicit narrative text disclosures if table rows did not capture them
         text_matches = re.finditer(
-            r"(revenue from operations|ebitda|profit after tax|profit for the year|total borrowings|total equity)[^.\n]*?(?:increased|decreased|was|to|of)?\s*(?:₹|rs\.?)\s*([\d,]+(?:\.\d+)?)(?!\s*%|[\d.,])\s*(?:million|crore)?[^.\n]*?(fiscal\s*202\d|fy\s*202\d|fy2\d|202\d)",
+            r"(revenue from operations|ebitda|profit after tax|profit for the year|total borrowings|total equity)[^.\n]*?(?:increased|decreased|was|to|of)?\s*(?:₹|rs\.?)\s*([\d,]+(?:\.\d+)?)(?!\s*%|[\d.,])\s*(?:million|crore|lakh)?[^.\n]*?(fiscal\s*202\d|fy\s*202\d|fy2\d|202\d)",
             block,
             re.IGNORECASE
         )
@@ -528,6 +462,7 @@ def extract_financial_findings_from_context(context_str: str) -> List[FinancialF
             concept = normalize_financial_concept(c_label)
             val = parse_financial_number(val_str)
             period = normalize_fiscal_period(p_str)
+            text_unit = detect_unit("in " + (re.search(r"million|crore|lakh", tm.group(0), re.I) or [""])[0]) or default_unit
             if concept and val is not None and period:
                 key = (concept, period, c_label, source_id, doc_type)
                 if key not in seen_keys:
@@ -539,7 +474,7 @@ def extract_financial_findings_from_context(context_str: str) -> List[FinancialF
                         raw_label=c_label,
                         period=period,
                         value=val,
-                        unit="₹ million",
+                        unit=text_unit,
                         source_id=source_id,
                         page=page,
                         is_restated=True,
@@ -567,9 +502,8 @@ def select_best_finding(
     """
     candidates = [f for f in findings_list if f.concept == concept]
     if period:
-        period_candidates = [f for f in candidates if f.period == period]
-        if period_candidates:
-            candidates = period_candidates
+        # Never substitute another year: that turned "FY2026 is not reported" into "0.00% growth"
+        candidates = [f for f in candidates if f.period == period]
 
     target = (document_target or "latest").lower()
     if target == "drhp":
@@ -664,12 +598,13 @@ def detect_and_execute_financial_calculation(
         target_concept = "debt_to_equity"
 
     # 2. Extract Requested Fiscal Periods from Query
-    periods_found = []
-    for yr in ["2024", "2025", "2026", "2027"]:
-        if yr in q_low or f"fy{yr}" in q_low or f"fy{yr[-2:]}" in q_low:
-            p = f"FY{yr}"
-            if p not in periods_found:
-                periods_found.append(p)
+    periods_found = years_in_query(query)
+
+    def latest_common(*concepts: str) -> str:
+        """Most recent full year for which every concept is reported."""
+        sets = [{f.period for f in findings if f.concept == c and is_full_year(f.period)} for c in concepts]
+        common = set.intersection(*sets) if sets else set()
+        return max(common) if common else "the latest fiscal year"
 
     # --------------------------------------------------
     # Calculation Case A: Margin Calculation (EBITDA Margin, PAT Margin)
@@ -677,7 +612,8 @@ def detect_and_execute_financial_calculation(
     if "margin" in q_low or ("ebitda" in q_low and "margin" in q_low):
         res.calculation_needed = True
         res.calculation_type = "margin"
-        target_period = periods_found[0] if periods_found else "FY2026"
+        margin_concept = "pat" if (target_concept == "pat" or "pat" in q_low or "profit" in q_low) else "ebitda"
+        target_period = periods_found[0] if periods_found else latest_common(margin_concept, "revenue")
 
         if target_concept == "pat" or "pat" in q_low or "profit" in q_low:
             # PAT Margin
@@ -724,10 +660,10 @@ def detect_and_execute_financial_calculation(
     if "debt-to-equity" in q_low or "debt to equity" in q_low:
         res.calculation_needed = True
         res.calculation_type = "ratio"
-        target_period = periods_found[0] if periods_found else "FY2026"
+        target_period = periods_found[0] if periods_found else latest_common("debt", "equity")
 
-        d_item = select_best_finding(findings, "debt", target_period) or select_best_finding(findings, "debt")
-        e_item = select_best_finding(findings, "equity", target_period) or select_best_finding(findings, "equity")
+        d_item = select_best_finding(findings, "debt", target_period)
+        e_item = select_best_finding(findings, "equity", target_period)
 
         if d_item and e_item:
             calc = calculate_debt_to_equity(
@@ -753,10 +689,10 @@ def detect_and_execute_financial_calculation(
     if "current ratio" in q_low:
         res.calculation_needed = True
         res.calculation_type = "ratio"
-        target_period = periods_found[0] if periods_found else "FY2026"
+        target_period = periods_found[0] if periods_found else latest_common("current_assets", "current_liabilities")
 
-        ca_item = select_best_finding(findings, "current_assets", target_period) or select_best_finding(findings, "current_assets")
-        cl_item = select_best_finding(findings, "current_liabilities", target_period) or select_best_finding(findings, "current_liabilities")
+        ca_item = select_best_finding(findings, "current_assets", target_period)
+        cl_item = select_best_finding(findings, "current_liabilities", target_period)
 
         if ca_item and cl_item:
             calc = calculate_current_ratio(
@@ -797,7 +733,8 @@ def detect_and_execute_financial_calculation(
         metric_concept = target_concept or "revenue"
         canonical_name = CANONICAL_METRIC_NAMES.get(metric_concept, "Financial Metric")
 
-        target_periods = periods_found if len(periods_found) >= 3 else ["FY2024", "FY2025", "FY2026"]
+        target_periods = periods_found if len(periods_found) >= 3 else sorted(
+            {f.period for f in findings if f.concept == metric_concept and is_full_year(f.period)})[-3:]
         available_data = {}
         citations = {}
         for p in target_periods:
@@ -810,7 +747,7 @@ def detect_and_execute_financial_calculation(
             calc = compare_financial_years(
                 values=available_data,
                 metric=canonical_name,
-                unit="₹ million"
+                unit=next(f.unit for f in findings if f.concept == metric_concept)
             )
             calc["citations"] = citations
             res.calculation_result = calc
@@ -826,6 +763,12 @@ def detect_and_execute_financial_calculation(
     # Calculation Case E: Two-Period Growth / Change
     # --------------------------------------------------
     is_growth_query = any(k in q_low for k in ["growth", "change", "increased", "decreased", "from fy", "to fy", "between"])
+    if is_growth_query and document_target != "comparative" and len(periods_found) < 2:
+        # "revenue growth" with no years, or only the end year: use the latest pair the filing reports
+        years = sorted({f.period for f in findings if f.concept == target_concept and is_full_year(f.period)})
+        end = periods_found[0] if periods_found else (years[-1] if years else None)
+        if end and f"FY{int(end[2:]) - 1}" in years:
+            periods_found = [f"FY{int(end[2:]) - 1}", end]
     if is_growth_query and len(periods_found) >= 2:
         res.calculation_needed = True
         res.calculation_type = "growth"
@@ -876,7 +819,7 @@ def detect_and_execute_financial_calculation(
     # Calculation Case F: Single Metric Inquiry
     # --------------------------------------------------
     if target_concept and not res.calculation_needed:
-        target_p = periods_found[0] if periods_found else "FY2026"
+        target_p = periods_found[0] if periods_found else latest_common(target_concept)
         best_f = select_best_finding(findings, target_concept, target_p)
         if best_f:
             res.calculation_type = "single_metric"
@@ -954,11 +897,19 @@ FINANCIAL_USER_TEMPLATE = """RESEARCH QUERY:
 
 {calculation_injection}
 
-RETRIEVED DRHP FINANCIAL CONTEXT:
+RETRIEVED FINANCIAL CONTEXT:
 {context}
 
 Please provide your rigorous, cited financial analysis following the instructions above.
 """
+
+
+PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+
+
+def comparison_block(ipo_id: Optional[str]) -> str:
+    """Rule-based DRHP vs RHP findings as text, so the model describes real changes instead of guessing them."""
+    return comparison_prompt(PROCESSED_DIR, ipo_id) if ipo_id else ""
 
 
 def run_financial_agent(
@@ -1024,7 +975,28 @@ def run_financial_agent(
     )
 
     # 3. Generalized Financial Extraction
-    findings = extract_financial_findings_from_context(context_str)
+    # Headline figures come first from the whole filing (cross-checked across its tables),
+    # so the answer does not depend on which five chunks retrieval happened to return.
+    facts = load_facts(PROCESSED_DIR, ipo_id, document_target) if ipo_id and document_target != "comparative" else {}
+    concept_alias = {"net_worth": "equity"}
+    fact_labels = {"net_worth": "Total equity", "debt": "Total borrowings"}
+    fact_findings = [
+        FinancialFinding(
+            metric=CANONICAL_METRIC_NAMES.get(concept_alias.get(c, c), CONCEPT_NAMES[c]),
+            concept=concept_alias.get(c, c), raw_label=fact_labels.get(c, CONCEPT_NAMES[c]), period=p,
+            value=f["value"], unit=f["unit"], source_id=f["source_id"], page=f["page"], document_type=f["document_type"])
+        for c, per in facts.items() for p, f in per.items()
+    ]
+    default_unit = fact_findings[0].unit if fact_findings else "₹ million"
+    findings = fact_findings + extract_financial_findings_from_context(context_str, default_unit)
+    calculation = compute(query, facts, ["revenue", "pat"])
+    if document_target == "comparative" and ipo_id:
+        comparison = cached_comparison(PROCESSED_DIR, ipo_id)
+        if comparison:
+            calculation = comparison_calculation(comparison)
+    known_ids = {m["source_id"] for m in sources_metadata}
+    extra_sources = [m for m in fact_sources(calculation, PROCESSED_DIR, ipo_id, document_target) if m["source_id"] not in known_ids]
+    sources_metadata = sources_metadata + extra_sources
 
     # 4. Deterministic Calculation Execution
     extraction_res = detect_and_execute_financial_calculation(
@@ -1053,7 +1025,7 @@ def run_financial_agent(
                 f"- Absolute Change: {calc_info['absolute_change']:+,.2f} {calc_info['unit']}\n"
                 f"- Percentage Growth: {calc_info['formatted_growth']}\n"
                 f"- Formula: {calc_info['formula']}\n"
-                "State explicitly: 'The calculation is derived from the cited DRHP values.'\n"
+                "State explicitly: 'The calculation is derived from the cited filing values.'\n"
             )
         elif tool_type == "calculate_margin":
             calc_injection = (
@@ -1064,7 +1036,7 @@ def run_financial_agent(
                 f"- {calc_info['denominator_name']}: {calc_info['denominator']:,.2f} {calc_info['unit']} [{calc_info.get('denominator_source', 'DRHP')}]\n"
                 f"- Calculated Margin: {calc_info['formatted_margin']}\n"
                 f"- Formula: {calc_info['formula']}\n"
-                "State explicitly: 'The calculation is derived from the cited DRHP values.'\n"
+                "State explicitly: 'The calculation is derived from the cited filing values.'\n"
             )
         elif tool_type == "calculate_ratio":
             calc_injection = (
@@ -1076,14 +1048,14 @@ def run_financial_agent(
                 f"  - {calc_info['denominator_name']}: {calc_info['denominator']:,.2f} {calc_info['unit']} [{calc_info.get('denominator_source', 'DRHP')}]\n"
                 f"- Calculated Ratio: {calc_info['formatted_ratio']}\n"
                 f"- Formula: {calc_info['formula']}\n"
-                "State explicitly: 'The calculation is derived from the cited DRHP values.'\n"
+                "State explicitly: 'The calculation is derived from the cited filing values.'\n"
             )
         elif tool_type == "compare_financial_years":
             calc_injection = (
                 "DETERMINISTIC PYTHON CALCULATION (Use these exact computed figures):\n"
                 f"- Metric: {calc_info['metric']}\n"
                 f"{calc_info['summary']}\n"
-                "State explicitly: 'The calculation is derived from the cited DRHP values.'\n"
+                "State explicitly: 'The calculation is derived from the cited filing values.'\n"
             )
         elif tool_type == "single_metric":
             calc_injection = (
@@ -1093,6 +1065,10 @@ def run_financial_agent(
                 f"- Reported Value: {calc_info['value']:,.2f} {calc_info['unit']} [{calc_info['source']}]\n"
                 "State this verified metric clearly with the exact source citation.\n"
             )
+
+    calc_injection = f"{calc_injection}\n{prompt_block(calculation)}".strip()
+    if document_target == "comparative":
+        calc_injection = f"{calc_injection}\n{comparison_block(ipo_id)}".strip()
 
     # 6. Generate Grounded Answer
     if llm is None:
@@ -1125,6 +1101,7 @@ def run_financial_agent(
         "sources": sources_metadata,
         "findings": [f.model_dump() for f in findings],
         "calculation": calc_info,
+        "verified_calculations": calculation,
         "extraction_result": extraction_res.model_dump(),
         "retrieval_results": retrieved_items
     }
@@ -1154,6 +1131,7 @@ def financial_agent_node(state: IPOAgentState, top_k: int = 6, llm: Optional[Any
             "context": agent_res["context"],
             "answer": agent_res["answer"],
             "sources": agent_res["sources"],
+            "calculation": agent_res.get("verified_calculations"),
             "error": None
         }
     except Exception as e:

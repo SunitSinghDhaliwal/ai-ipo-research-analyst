@@ -9,15 +9,23 @@ from dotenv import load_dotenv
 # Project root path resolution
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(BASE_DIR / "src"))
 sys.path.insert(0, str(BASE_DIR / "src" / "tools"))
 
 load_dotenv(BASE_DIR / ".env")
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+
+from ipo_core.facts import compute, concepts_in_query, fact_sources, load_facts, prompt_block
+from ipo_core.filing_diff import cached_comparison, comparison_calculation, comparison_prompt
+from ipo_core.verify import verify_answer
+from uploads import Corpus, UploadProblem, open_corpus, reader_sources
+from limits import too_many_questions
 
 # Try importing local financial calculator; provide pure-Python fallback if unavailable
 try:
@@ -82,6 +90,7 @@ class ResearchResponse(BaseModel):
     route_confidence: Optional[float] = None
     route_reasoning: Optional[str] = None
     calculation: Optional[Dict[str, Any]] = None
+    verification: Optional[Dict[str, Any]] = None
     error: Optional[str] = None
 
 
@@ -140,7 +149,7 @@ KNOWN_COMPANIES = {
 
 _CHUNKS_CACHE: Dict[str, List[Dict[str, Any]]] = {}
 _TABLES_CACHE: Dict[str, List[Dict[str, Any]]] = {}
-_BM25_CACHE: Dict[Any, Any] = {}
+_BUNDLED: Dict[str, Corpus] = {}
 
 EXCERPT_CHARS = 1500
 TABLE_CONTEXT_CHARS = 3000
@@ -209,23 +218,27 @@ def table_to_text(rows: List[List[Any]]) -> str:
 
 def get_processed_tables() -> List[Dict[str, Any]]:
     if not _TABLES_CACHE.get("all"):
-        tables = []
-        for t in _load_json_files("tables.json"):
-            text = table_to_text(t.get("rows", []))
-            if len(text) < 40:
-                continue
-            tables.append({
-                "chunk_id": t.get("table_id", "table"),
-                "ipo_id": t.get("ipo_id"),
-                "document_type": t.get("document_type"),
-                "is_latest": t.get("is_latest"),
-                "page": t.get("page"),
-                "content_type": "table",
-                "section_path": "TABLE",
-                "text": text,
-            })
-        _TABLES_CACHE["all"] = tables
+        _TABLES_CACHE["all"] = searchable_tables(_load_json_files("tables.json"))
     return _TABLES_CACHE["all"]
+
+
+def searchable_tables(raw: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    tables = []
+    for t in raw:
+        text = table_to_text(t.get("rows", []))
+        if len(text) < 40:
+            continue
+        tables.append({
+            "chunk_id": t.get("table_id", "table"),
+            "ipo_id": t.get("ipo_id"),
+            "document_type": t.get("document_type"),
+            "is_latest": t.get("is_latest"),
+            "page": t.get("page"),
+            "content_type": "table",
+            "section_path": "TABLE",
+            "text": text,
+        })
+    return tables
 
 
 def _tokenize(text: str) -> List[str]:
@@ -259,10 +272,18 @@ def _partition(records: List[Dict[str, Any]], ipo_id: str, doc_scope: str) -> Li
     return out
 
 
-def _bm25_search(kind: str, ipo_id: str, doc_scope: str, query: str, route: str, top_k: int) -> List[Dict[str, Any]]:
-    records = get_processed_tables() if kind == "table" else get_processed_chunks()
+def bundled_corpus() -> Corpus:
+    """The filings shipped with the app."""
+    if "bundled" not in _BUNDLED:
+        _BUNDLED["bundled"] = Corpus(_processed_dir(), get_processed_chunks(), get_processed_tables(),
+                                     {k: v["name"] for k, v in KNOWN_COMPANIES.items()})
+    return _BUNDLED["bundled"]
+
+
+def _bm25_search(kind: str, ipo_id: str, doc_scope: str, query: str, route: str, top_k: int, source: Corpus) -> List[Dict[str, Any]]:
+    records = source.tables if kind == "table" else source.chunks
     key = (kind, ipo_id, doc_scope)
-    if key not in _BM25_CACHE:
+    if key not in source.bm25:
         docs = _partition(records, ipo_id, doc_scope)
         corpus = [_tokenize(d.get("text", "")) for d in docs]
         try:
@@ -270,8 +291,8 @@ def _bm25_search(kind: str, ipo_id: str, doc_scope: str, query: str, route: str,
             index = BM25Okapi(corpus) if corpus else None
         except Exception:
             index = None
-        _BM25_CACHE[key] = (docs, corpus, index)
-    docs, corpus, index = _BM25_CACHE[key]
+        source.bm25[key] = (docs, corpus, index)
+    docs, corpus, index = source.bm25[key]
     if not docs:
         return []
 
@@ -321,7 +342,8 @@ def filter_and_rank_chunks(
     ipo_id: str,
     document_target: str,
     route: str = "general",
-    top_k: int = 6
+    top_k: int = 6,
+    source: Optional[Corpus] = None
 ) -> List[Dict[str, Any]]:
     """
     Route-aware keyword (BM25) retrieval over text chunks and extracted tables.
@@ -340,11 +362,12 @@ def filter_and_rank_chunks(
     per_scope_text = max(2, (top_k - (n_tables if len(scopes) == 1 else 0)) // len(scopes))
     per_scope_tables = n_tables if len(scopes) == 1 else (1 if n_tables else 0)
 
+    source = source or bundled_corpus()
     results: List[Dict[str, Any]] = []
     for scope in scopes:
-        results.extend(_bm25_search("text", ipo_id, scope, query, route, per_scope_text))
+        results.extend(_bm25_search("text", ipo_id, scope, query, route, per_scope_text, source))
         if per_scope_tables:
-            results.extend(_bm25_search("table", ipo_id, scope, query, route, per_scope_tables))
+            results.extend(_bm25_search("table", ipo_id, scope, query, route, per_scope_tables, source))
     return results
 
 
@@ -473,7 +496,10 @@ async def get_ipos():
 
 
 @app.post("/api/research", response_model=ResearchResponse)
-async def research(req: ResearchRequest):
+async def research(req: ResearchRequest, request: Request):
+    wait = too_many_questions(request)
+    if wait:
+        raise HTTPException(status_code=429, detail=wait)
     query = req.query.strip()
     ipo_id = req.ipo_id or "hdbfs_ipo"
     target = req.document_target or "latest"
@@ -494,24 +520,25 @@ async def research(req: ResearchRequest):
             print(f"Backend proxy failed ({e}), falling back to serverless execution...")
 
     # Option 2: Serverless Execution
-    # Safe refusal check for MOEL (which has only DRHP filed)
-    if ipo_id == "moel_ipo" and target in ["rhp", "comparative"]:
+    return await run_in_threadpool(answer_question, query, ipo_id, target, bundled_corpus())
+
+
+def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> ResearchResponse:
+    """One grounded answer from the bundled filings or from a visitor's own."""
+    company_name = source.names.get(ipo_id, ipo_id)
+    filed = source.filed(ipo_id)
+    needed = {"comparative": {"DRHP", "RHP"}, "rhp": {"RHP"}, "drhp": {"DRHP"}}.get(target, set())
+    if needed - filed:
+        missing = " and ".join(sorted(needed - filed))
         return ResearchResponse(
-            query=query,
-            ipo_id=ipo_id,
-            route="refusal",
-            document_target=target,
-            answer="**Refusal Notice:** Insufficient evidence in the provided filing context.\n\n"
-                   "Maharashtra Oil Extractions Limited has only filed a **Draft Red Herring Prospectus (DRHP)**. "
-                   "No Red Herring Prospectus (RHP) has been filed with SEBI for this company. "
-                   "Comparative analysis between DRHP and RHP is unavailable.",
-            sources=[],
-            route_confidence=1.0,
-            route_reasoning="Refused due to requested filing (RHP) being unavailable for MOEL."
+            query=query, ipo_id=ipo_id, route="refusal", document_target=target,
+            answer=f"**Refusal Notice:** Insufficient evidence in the provided filing context.\n\n"
+                   f"There is no {missing} here for {company_name}, so this can't be answered from that filing.",
+            route_confidence=1.0, route_reasoning=f"Refused because the {missing} is unavailable."
         )
 
     # Classify Route
-    q_clean = query.lower()
+    q_clean = query.lower().replace(company_name.lower(), "")
     for comp_token in ["hdb financial services limited", "hdb financial services", "financial services", "maharashtra oil extractions limited", "maharashtra oil extractions"]:
         q_clean = q_clean.replace(comp_token, "").strip()
 
@@ -529,7 +556,10 @@ async def research(req: ResearchRequest):
         route = "general"
 
     # Retrieve candidate chunks with domain section boosting
-    candidate_chunks = filter_and_rank_chunks(query, ipo_id, target, route=route, top_k=6)
+    # "What changed?" has no useful keywords of its own, and matches boilerplate about the filings themselves
+    what_changed = target == "comparative" and bool(re.search(r"what(?:'s| has| have)? changed|differen|\bcompare|\bvs\b|between the drhp", q_clean))
+    search = "revenue profit restated offer size objects of the offer risk factors promoter" if what_changed else query
+    candidate_chunks = filter_and_rank_chunks(search, ipo_id, target, route=route, top_k=6, source=source)
     sources = []
     context_text = ""
 
@@ -549,10 +579,11 @@ async def research(req: ResearchRequest):
             "section": sec,
             "section_path": sec,
             "content_type": content_type,
-            "text": text[:EXCERPT_CHARS]
+            "text": text  # the UI collapses long excerpts; verification needs what the model saw
         })
         context_text += f"\n--- [Source: {sid}, Page: {page}, Type: {doc_type}, Content: {content_type}] ---\n{text}\n"
 
+    calculation = None
     # Check for Groq API
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
@@ -581,9 +612,6 @@ async def research(req: ResearchRequest):
         # Deduplicate while preserving order
         unique_models = list(dict.fromkeys([m for m in model_candidates if m]))
 
-        company_info = KNOWN_COMPANIES.get(ipo_id, {})
-        company_name = company_info.get("name", ipo_id)
-
         system_prompt = (
             f"You are an expert SEBI IPO Research Analyst specializing in {company_name}.\n"
             "Your output must be strictly grounded in the provided prospectus excerpts.\n\n"
@@ -602,34 +630,48 @@ async def research(req: ResearchRequest):
             )
 
         # Financial questions: LLM extracts figures, Python does ALL the arithmetic
-        calculation = None
         calc_block = ""
-        if route in ("financial", "summary") and context_text:
-            figures = extract_financial_figures(client, os.getenv("GROQ_EXTRACT_MODEL", "openai/gpt-oss-20b"), query, context_text, company_name)
-            calcs = compute_financial_calculations(figures)
-            if calcs:
-                calculation = {"method": "deterministic_python", "items": calcs}
-                calc_lines = [
-                    f"- {c['metric']} {c['from_period']} -> {c['to_period']}: change = {c['abs_change']:,} {c['unit']}; {c['formula']} "
-                    f"[{c['citations'][0]['source_id']}, Page {c['citations'][0]['page']}] "
-                    f"[{c['citations'][1]['source_id']}, Page {c['citations'][1]['page']}]"
-                    for c in calcs
-                ]
-                calc_block = (
-                    "\n\nVERIFIED CALCULATIONS (computed in Python from the cited figures):\n"
-                    + "\n".join(calc_lines)
-                )
+        asks_for_figures = route == "financial" or (route == "general" and bool(concepts_in_query(query)))
+        if (asks_for_figures or route == "summary" or target == "comparative") and context_text:
+            # Figures come from the filing's own tables, cross-checked in ipo_core. The model is only
+            # asked to extract numbers when the question is about a metric that is not covered there.
+            processed = source.processed_dir
+            if target == "comparative":
+                comparison = cached_comparison(processed, ipo_id)
+                if comparison:
+                    calculation = comparison_calculation(comparison)
+                    calc_block = "\n\n" + comparison_prompt(processed, ipo_id)
+            else:
+                calculation = compute(query, load_facts(processed, ipo_id, target), ["revenue", "pat"] if route == "summary" else None)
+                calc_block = "\n\n" + prompt_block(calculation)
+                if not calculation["items"] and not calculation["missing"]:
+                    figures = extract_financial_figures(client, os.getenv("GROQ_EXTRACT_MODEL", "openai/gpt-oss-20b"), query, context_text, company_name)
+                    calculation = {"method": "llm_extracted", "items": compute_financial_calculations(figures), "missing": []}
+                    calc_block = "\n\nCALCULATIONS (computed in Python from figures in the excerpts):\n" + "\n".join(
+                        f"- {c['metric']} {c['from_period']} -> {c['to_period']}: {c['formula']}" for c in calculation["items"])
+            if calculation and (calculation["items"] or target == "comparative"):
+                known = {s["source_id"] for s in sources}
+                sources += [f for f in fact_sources(calculation, processed, ipo_id, target) if f["source_id"] not in known]
             system_prompt += (
                 "\n7. NO ARITHMETIC: Do not compute any differences, growth rates, margins or ratios yourself. "
                 "Use only the VERIFIED CALCULATIONS provided, copied exactly. If a calculation is not provided, "
                 "report the raw figures with citations and do not derive new percentages."
             )
 
+        if what_changed and calculation:
+            system_prompt += (
+                "\n8. STRUCTURE: The RULE-BASED COMPARISON is the answer's backbone. Cover, in this order: the newly reported year's figures "
+                "(and whether earlier years were restated), then the new or split-out risk factors, highest-ranked first. "
+                "Add a point from the excerpts only if it is a real change for an investor. Leave out boilerplate such as "
+                "engagement letters, filing dates, page references and definitions."
+            )
+
         user_content = (
             f"Question: {query}\n"
             f"Company: {company_name} (Scope: {target.upper()})\n\n"
-            f"Prospectus Evidence Context:\n{context_text if context_text else 'No specific excerpts retrieved.'}"
-            f"{calc_block}\n\n"
+            + (f"{calc_block.strip()}\n\n" if what_changed else "")
+            + f"Prospectus Evidence Context:\n{context_text if context_text else 'No specific excerpts retrieved.'}"
+            + ("" if what_changed else calc_block) + "\n\n"
             "Provide a clear, analytical answer with page citations."
         )
 
@@ -653,9 +695,10 @@ async def research(req: ResearchRequest):
             except Exception as model_err:
                 last_err = model_err
                 err_str = str(model_err).lower()
-                # Model missing/deprecated, or rate-limited on Groq's free tier: try the next model
+                # Model missing, or over Groq's free limit per minute, per day or per request: try the next one
                 if ("model_not_found" in err_str or "does not exist" in err_str or "404" in err_str
-                        or "429" in err_str or "rate limit" in err_str or "rate_limit" in err_str):
+                        or "429" in err_str or "rate limit" in err_str or "rate_limit" in err_str
+                        or "413" in err_str or "too large" in err_str):
                     continue
                 else:
                     raise model_err
@@ -665,7 +708,11 @@ async def research(req: ResearchRequest):
 
         msg = completion.choices[0].message
         answer = re.sub(r"<think>.*?</think>", "", msg.content or "", flags=re.DOTALL).strip() \
-            or getattr(msg, "reasoning", None) or "No answer generated."
+            or "No answer generated. Please try again."
+        last = answer.splitlines()[-1]
+        open_citation = max(last.rfind("["), last.rfind("【")) > max(last.rfind("]"), last.rfind("】"))
+        if completion.choices[0].finish_reason == "length" or open_citation:
+            answer += "\n\n**This answer was cut short.** Try again, or ask about one part of it."
 
         return ResearchResponse(
             query=query,
@@ -675,29 +722,97 @@ async def research(req: ResearchRequest):
             answer=answer,
             sources=sources,
             calculation=calculation,
+            verification=verify_answer(answer, sources, calculation),
             route_confidence=0.95,
             route_reasoning=f"Handled via {route} pipeline on {company_name} (Model: {used_model})."
         )
 
     except Exception as e:
+        print(f"Answer failed: {e}")
+        busy = any(k in str(e).lower() for k in ("429", "rate limit", "rate_limit", "413", "too large"))
+        answer = answer_without_model(calculation, sources, busy)
         return ResearchResponse(
             query=query,
             ipo_id=ipo_id,
             route=route,
             document_target=target,
-            answer=f"Error generating answer: {str(e)}",
+            answer=answer,
             sources=sources,
-            error=str(e)
+            calculation=calculation,
+            verification=verify_answer(answer, sources, calculation),
+            error="model_busy" if busy else "model_error"
         )
 
 
-@app.post("/api/upload")
-async def upload_document():
-    backend_url = os.getenv("BACKEND_URL")
-    if backend_url:
-        detail = f"Uploads are handled by the dedicated backend at {backend_url}."
-    else:
-        detail = ("Uploading new prospectuses needs the full version (PDF parsing, embeddings and a persistent index), "
-                  "which runs in Docker or locally with 'python server.py'. This live demo comes with two pre-indexed IPOs: "
-                  "HDB Financial Services (DRHP + RHP) and Maharashtra Oil Extractions (DRHP).")
-    return JSONResponse(status_code=503, content={"status": "unavailable", "detail": detail})
+def answer_without_model(calculation: Optional[Dict[str, Any]], sources: List[Dict[str, Any]], busy: bool) -> str:
+    """The free AI quota runs out. Figures and matching pages don't need it, so show those instead of an error."""
+    why = ("The free AI quota is used up for now, so there is no written answer. It usually recovers within minutes, or by tomorrow on a busy day."
+           if busy else "The AI model didn't respond, so there is no written answer. Please try again.")
+    lines = [f"**{why}**", ""]
+    items = (calculation or {}).get("items") or []
+    for c in items:
+        cite = c["citations"][-1]
+        lines.append(f"- {c['metric']}, {c['to_period']}: {c['formula']} [{cite['source_id']}, Page {cite['page']}]")
+    if items:
+        lines.insert(2, "These figures were read from the filing and calculated without AI:\n")
+    for m in (calculation or {}).get("missing") or []:
+        lines.append(f"- Not reported in this filing: {m}")
+    if sources:
+        lines.append("\nThe pages that best match your question are listed below.")
+    return "\n".join(lines)
+
+
+# --------------------------------------------------
+# A visitor's own filings
+# --------------------------------------------------
+# The browser reads the PDF and keeps the result. Each request carries the page text it needs answered;
+# it is used for that one request and then deleted, so nothing is stored here.
+
+@app.get("/api/reader")
+def reader():
+    """The Python files the browser runs to read a PDF, so both sides always use the same code."""
+    return {"files": reader_sources()}
+
+
+@app.post("/api/own/research", response_model=ResearchResponse)
+async def research_own(request: Request):
+    wait = too_many_questions(request)
+    if wait:
+        raise HTTPException(status_code=429, detail=wait)
+    raw = await request.body()
+
+    def work():
+        with open_corpus(raw, searchable_tables) as (body, source):
+            query = str(body.get("query") or "").strip()[:2000]
+            if not query:
+                raise UploadProblem("Type a question first.")
+            return answer_question(query, source.only_company(), str(body.get("document_target") or "latest"), source)
+    return await _own(work)
+
+
+@app.post("/api/own/compare")
+async def compare_own(request: Request):
+    raw = await request.body()
+
+    def work():
+        with open_corpus(raw, searchable_tables) as (_, source):
+            report = cached_comparison(source.processed_dir, source.only_company())
+            if report is None:
+                raise UploadProblem("Add both the DRHP and the RHP of this company to compare them.")
+            return report
+    return await _own(work)
+
+
+async def _own(work):
+    try:
+        return await run_in_threadpool(work)
+    except UploadProblem as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/compare/{ipo_id}")
+def compare(ipo_id: str):
+    report = cached_comparison(_processed_dir(), ipo_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="This company needs both a DRHP and an RHP to compare.")
+    return report

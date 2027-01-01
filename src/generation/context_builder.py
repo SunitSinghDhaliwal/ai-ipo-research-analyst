@@ -54,7 +54,7 @@ def extract_source_metadata(item: Union[Dict[str, Any], Document]) -> Dict[str, 
     doc_type = meta.get("document_type", "DRHP")
     ipo_id = meta.get("ipo_id", "moel_ipo")
     document_version = meta.get("document_version", "drhp_v1")
-    filing_date = meta.get("filing_date", "2024-03-20")
+    filing_date = meta.get("filing_date", "2026-09-13")
     is_latest = meta.get("is_latest", True)
     content_type = meta.get("content_type", "text")
     section_path = meta.get("section_path") or meta.get("section") or "GENERAL"

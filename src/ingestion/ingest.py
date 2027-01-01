@@ -8,6 +8,7 @@ import pdfplumber
 
 from table_normalizer import normalize_table
 from text_tables import extract_text_tables
+from registry import source_prefix
 
 
 # --------------------------------------------------
@@ -19,7 +20,7 @@ DEFAULT_COMPANY = "Maharashtra Oil Extractions Limited"
 DEFAULT_DOC_TYPE = "DRHP"
 DEFAULT_IPO_ID = "moel_ipo"
 DEFAULT_DOC_VERSION = "drhp_v1"
-DEFAULT_FILING_DATE = "2024-03-20"
+DEFAULT_FILING_DATE = "2026-09-13"
 DEFAULT_OUTPUT_DIR = Path("data/processed/maharashtra_oil_extractions")
 
 
@@ -88,8 +89,7 @@ def ingest_document(
                     else:
                         table_id = f"moe_{norm_doc_type.lower()}_p{page_number}_t{table_number}"
                 else:
-                    prefix = ipo_id.split("_")[0]
-                    table_id = f"{prefix}_{norm_doc_type.lower()}_p{page_number}_t{table_number}"
+                    table_id = f"{source_prefix(ipo_id, norm_doc_type)}_p{page_number}_t{table_number}"
 
                 normalized_table = normalize_table(
                     raw_table=raw_table,
@@ -110,7 +110,7 @@ def ingest_document(
     if ipo_id == "moel_ipo":
         tx_prefix = "moe" if norm_doc_type == "DRHP" else f"moe_{norm_doc_type.lower()}"
     else:
-        tx_prefix = f"{ipo_id.split('_')[0]}_{norm_doc_type.lower()}"
+        tx_prefix = source_prefix(ipo_id, norm_doc_type)
     for page_record in pages:
         for tx_number, rows in enumerate(extract_text_tables(page_record["text"]), start=1):
             all_tables.append(normalize_table(

@@ -44,7 +44,7 @@ def load_text_documents(chunks_path=None):
                 "ipo_id": chunk.get("ipo_id", "moel_ipo"),
                 "document_type": chunk.get("document_type", "DRHP"),
                 "document_version": chunk.get("document_version", "drhp_v1"),
-                "filing_date": chunk.get("filing_date", "2024-03-20"),
+                "filing_date": chunk.get("filing_date", "2026-09-13"),
                 "is_latest": chunk.get("is_latest", True),
                 "page": chunk["page"],
                 "content_type": chunk["content_type"]

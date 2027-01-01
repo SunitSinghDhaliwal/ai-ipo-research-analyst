@@ -1,5 +1,6 @@
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -9,7 +10,7 @@ RETRIEVAL_DIR = PROJECT_ROOT / "src" / "retrieval"
 GENERATION_DIR = PROJECT_ROOT / "src" / "generation"
 AGENTS_DIR = PROJECT_ROOT / "src" / "agents"
 
-for p in [str(PROJECT_ROOT), str(RETRIEVAL_DIR), str(GENERATION_DIR), str(AGENTS_DIR)]:
+for p in [str(PROJECT_ROOT), str(RETRIEVAL_DIR), str(GENERATION_DIR), str(AGENTS_DIR), str(PROJECT_ROOT / "api")]:
     if p not in sys.path:
         sys.path.insert(0, p)
 
@@ -17,6 +18,9 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
 from langgraph.graph import StateGraph, START, END
+from ipo_core.facts import fact_sources
+from ipo_core.filing_diff import cached_comparison, comparison_calculation, comparison_prompt
+from ipo_core.verify import verify_answer
 from state import IPOAgentState
 from router import router_node
 from hybrid_retriever import retrieve
@@ -34,6 +38,12 @@ def general_route_node(state: IPOAgentState) -> Dict[str, Any]:
     return {"route": "general"}
 
 
+def comparison_route_node(state: IPOAgentState) -> Dict[str, Any]:
+    """'What changed between the DRHP and RHP?': answered from the rule-based comparison in one model call."""
+    comparison = cached_comparison(PROJECT_ROOT / "data" / "processed", state.get("ipo_id") or "")
+    return {"route": "comparison", "calculation": comparison_calculation(comparison) if comparison else None}
+
+
 def ambiguous_route_node(state: IPOAgentState) -> Dict[str, Any]:
     """Route handler for ambiguous or underspecified queries."""
     return {"route": "ambiguous"}
@@ -49,6 +59,8 @@ def select_route_edge(state: IPOAgentState) -> str:
     Conditional edge function routing from router to category route nodes.
     """
     route = state.get("route", "general")
+    if state.get("document_target") == "comparative" and route in ("summary", "general", "ambiguous", "multi_intent"):
+        return "comparison"
     valid_routes = {
         "financial",
         "risk",
@@ -101,6 +113,12 @@ def context_builder_node(state: IPOAgentState) -> Dict[str, Any]:
     document_target = state.get("document_target", "latest")
     is_comparative = (document_target == "comparative") or state.get("filing_comparison", False)
     context_str, sources_metadata = build_context(results, is_comparative=is_comparative)
+    if state.get("route") == "comparison" and state.get("calculation"):
+        processed, ipo_id = PROJECT_ROOT / "data" / "processed", state["ipo_id"]
+        context_str = comparison_prompt(processed, ipo_id) + "\n" + context_str
+        known = {m["source_id"] for m in sources_metadata}
+        sources_metadata = sources_metadata + [
+            f for f in fact_sources(state["calculation"], processed, ipo_id, "comparative") if f["source_id"] not in known]
     return {
         "context": context_str,
         "sources": sources_metadata
@@ -220,6 +238,25 @@ def _lookup_company(ipo_id: str):
     return name, docs
 
 
+def _merge_calculations(*results: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Calculations from several agent runs, without repeats."""
+    items, seen = [], set()
+    for r in results:
+        for c in (r.get("verified_calculations") or {}).get("items", []):
+            key = (c["metric"], c["from_period"], c["to_period"])
+            if key not in seen:
+                seen.add(key)
+                items.append(c)
+    return {"method": "deterministic_python", "items": items, "missing": [], "available": []} if items else None
+
+
+def verification_node(state: IPOAgentState) -> Dict[str, Any]:
+    """Last step on every route: check the answer's numbers and citations against its evidence."""
+    if state.get("error"):
+        return {"verification": None}
+    return {"verification": verify_answer(state.get("answer", ""), state.get("sources", []), state.get("calculation"))}
+
+
 def summary_node(state: IPOAgentState, llm: Optional[Any] = None) -> Dict[str, Any]:
     """
     Day 9 Executive IPO Summary:
@@ -238,10 +275,16 @@ def summary_node(state: IPOAgentState, llm: Optional[Any] = None) -> Dict[str, A
     company_name, available_docs = _lookup_company(ipo_id)
 
     # 1. Collect outputs from existing specialist agents with zero duplicate retrieval
-    fin_res = run_financial_agent(f"What are the financial metrics and revenue of {company_name}?", top_k=3, document_target=doc_target, ipo_id=ipo_id, llm=llm)
-    risk_res = run_risk_agent(f"What are the primary risk factors for {company_name}?", top_k=3, document_target=doc_target, ipo_id=ipo_id, llm=llm)
-    lit_res = run_litigation_agent(f"What outstanding litigation is disclosed for {company_name}?", top_k=3, document_target=doc_target, ipo_id=ipo_id, llm=llm)
-    rpt_res = run_related_party_agent(f"What related party transactions are disclosed for {company_name}?", top_k=3, document_target=doc_target, ipo_id=ipo_id, llm=llm)
+    # (most of each call is waiting on the model, so they run side by side)
+    shared = {"top_k": 3, "document_target": doc_target, "ipo_id": ipo_id, "llm": llm}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        jobs = [
+            pool.submit(run_financial_agent, f"What are the financial metrics and revenue of {company_name}?", **shared),
+            pool.submit(run_risk_agent, f"What are the primary risk factors for {company_name}?", **shared),
+            pool.submit(run_litigation_agent, f"What outstanding litigation is disclosed for {company_name}?", **shared),
+            pool.submit(run_related_party_agent, f"What related party transactions are disclosed for {company_name}?", **shared),
+        ]
+        fin_res, risk_res, lit_res, rpt_res = [j.result() for j in jobs]
 
     # Business overview evidence (what the company actually does), from the business / about-the-company section
     overview_text = ""
@@ -261,11 +304,15 @@ def summary_node(state: IPOAgentState, llm: Optional[Any] = None) -> Dict[str, A
 
     # When multiple filings are available (HDBFS), collect comparative evidence from existing financial agent
     comp_evidence = ""
+    comp_res: Dict[str, Any] = {}
     comp_sources = []
     if {"DRHP", "RHP"} <= available_docs:
-        comp_res = run_financial_agent(f"Compare financial metrics and updates between DRHP and RHP for {company_name}", top_k=3, document_target="comparative", ipo_id=ipo_id, llm=llm)
-        comp_evidence = f"\n=== DRHP vs RHP COMPARATIVE EVIDENCE ===\n{comp_res.get('answer', '')}\n"
-        comp_sources = comp_res.get("sources", [])
+        # Rule-based, so this needs no extra model call
+        processed = PROJECT_ROOT / "data" / "processed"
+        comp_calc = comparison_calculation(cached_comparison(processed, ipo_id))
+        comp_res = {"verified_calculations": comp_calc}
+        comp_evidence = f"\n=== DRHP vs RHP COMPARISON ===\n{comparison_prompt(processed, ipo_id)}\n"
+        comp_sources = fact_sources(comp_calc, processed, ipo_id, "comparative")
 
     # Combine unique sources from specialist agents
     all_sources = []
@@ -335,6 +382,7 @@ def summary_node(state: IPOAgentState, llm: Optional[Any] = None) -> Dict[str, A
         "document_target": doc_target,
         "context": summary_context,
         "answer": answer,
+        "calculation": _merge_calculations(fin_res, comp_res),
         "sources": all_sources,
         "error": None
     }
@@ -366,6 +414,7 @@ def build_ipo_graph(top_k: int = 5, use_reranker: bool = True, llm: Optional[Any
     workflow.add_node("related_party", lambda state: related_party_agent_node(state, top_k=top_k, llm=llm))
     workflow.add_node("summary", lambda state: summary_node(state, llm=llm))
     workflow.add_node("general", general_route_node)
+    workflow.add_node("comparison", comparison_route_node)
     workflow.add_node("ambiguous", ambiguous_route_node)
     workflow.add_node("multi_intent", multi_intent_route_node)
 
@@ -394,25 +443,25 @@ def build_ipo_graph(top_k: int = 5, use_reranker: bool = True, llm: Optional[Any
             "related_party": "related_party",
             "summary": "summary",
             "general": "general",
+            "comparison": "comparison",
             "ambiguous": "ambiguous",
             "multi_intent": "multi_intent"
         }
     )
 
-    # Specialized agents handle their own pipeline and route to END
-    workflow.add_edge("financial", END)
-    workflow.add_edge("risk", END)
-    workflow.add_edge("litigation", END)
-    workflow.add_edge("related_party", END)
-    workflow.add_edge("summary", END)
+    # Specialized agents handle their own pipeline; every route ends at verification
+    workflow.add_node("verify", verification_node)
+    for r in ["financial", "risk", "litigation", "related_party", "summary"]:
+        workflow.add_edge(r, "verify")
 
     # Remaining routes converge into existing hybrid retriever
-    for r in ["general", "ambiguous", "multi_intent"]:
+    for r in ["general", "comparison", "ambiguous", "multi_intent"]:
         workflow.add_edge(r, "retrieval")
 
     workflow.add_edge("retrieval", "context_builder")
     workflow.add_edge("context_builder", "generation")
-    workflow.add_edge("generation", END)
+    workflow.add_edge("generation", "verify")
+    workflow.add_edge("verify", END)
 
     return workflow.compile()
 
@@ -442,6 +491,8 @@ def run_ipo_agent(
         "context": "",
         "answer": "",
         "sources": [],
+        "calculation": None,
+        "verification": None,
         "error": None
     }
     final_state = graph.invoke(initial_state)
