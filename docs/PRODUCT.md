@@ -25,7 +25,7 @@ General chatbots help with reading but create a second problem: one wrong figure
 - Risk factors went from 78 to 85.
 - The final's **first** risk is that the promoter may have to cut its stake below 20% under a draft RBI circular. In the draft this was part of risk 5.
 - FY2025 revenue rose 15.02% while profit after tax fell 11.58%.
-- None of the 18 headline figures reported in both filings was restated.
+- None of the 20 headline figures reported in both filings was restated.
 
 **4. No buy or sell calls.** The app reports what the filing says. Advice would need regulatory registration and would undermine the trust the rest of the product is built on.
 

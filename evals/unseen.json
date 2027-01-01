@@ -1,0 +1,463 @@
+{
+ "note": "Nine companies not used while building the app. Figures are in ₹ million, from the printed profit and loss statement and balance sheet. Navi reports continuing and discontinued operations separately, so it has no single profit line here. Svatantra's balance sheet page does not print a total equity line.",
+ "filings": {
+  "atomberg_drhp": {
+   "company": "Atomberg Technologies Limited",
+   "document_type": "DRHP",
+   "filing_date": "2026-08-20",
+   "source": "https://www.sebi.gov.in/filings/public-issues/aug-2026/atomberg-technologies-limited-drhp_104037.html",
+   "risk_factors": 95,
+   "statement_pages": [
+    83,
+    81
+   ],
+   "figures": {
+    "revenue": {
+     "FY2026": 12937.67,
+     "FY2025": 9595.12,
+     "FY2024": 7969.76
+    },
+    "total_income": {
+     "FY2026": 13240.34,
+     "FY2025": 10006.53,
+     "FY2024": 8259.25
+    },
+    "pbt": {
+     "FY2026": -1488.81,
+     "FY2025": -1174.05,
+     "FY2024": -1990.8
+    },
+    "pat": {
+     "FY2026": -1488.81,
+     "FY2025": -1174.05,
+     "FY2024": -1990.8
+    },
+    "total_assets": {
+     "FY2026": 11946.38,
+     "FY2025": 9511.26,
+     "FY2024": 8449.72
+    },
+    "total_equity": {
+     "FY2026": 1861.46,
+     "FY2025": 947.1,
+     "FY2024": 2013.71
+    }
+   }
+  },
+  "atomberg_rhp": {
+   "company": "Atomberg Technologies Limited",
+   "document_type": "RHP",
+   "filing_date": "2026-12-06",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/atomberg-technologies-limited-rhp_91873.html",
+   "risk_factors": 93,
+   "statement_pages": [
+    94,
+    92
+   ],
+   "figures": {
+    "revenue": {
+     "FY2026": 12937.67,
+     "FY2025": 9595.12,
+     "FY2024": 7969.76
+    },
+    "total_income": {
+     "FY2026": 13240.34,
+     "FY2025": 10006.53,
+     "FY2024": 8259.25
+    },
+    "pbt": {
+     "FY2026": -1488.81,
+     "FY2025": -1174.05,
+     "FY2024": -1990.8
+    },
+    "pat": {
+     "FY2026": -1488.81,
+     "FY2025": -1174.05,
+     "FY2024": -1990.8
+    },
+    "total_assets": {
+     "FY2026": 11946.38,
+     "FY2025": 9511.25,
+     "FY2024": 8449.72
+    },
+    "total_equity": {
+     "FY2026": 1861.46,
+     "FY2025": 947.09,
+     "FY2024": 2013.71
+    }
+   }
+  },
+  "carlsberg_drhp": {
+   "company": "Carlsberg India Limited",
+   "document_type": "DRHP",
+   "filing_date": "2026-10-27",
+   "source": "https://www.sebi.gov.in/filings/public-issues/oct-2026/carlsberg-india-limited-udrhp-1_105485.html",
+   "risk_factors": 76,
+   "statement_pages": [
+    94,
+    92
+   ],
+   "figures": {
+    "revenue": {
+     "FY2026": 87087.9,
+     "FY2025": 89064.95,
+     "FY2024": 79424.91
+    },
+    "total_income": {
+     "FY2026": 88149.6,
+     "FY2025": 90181.46,
+     "FY2024": 80225.42
+    },
+    "pbt": {
+     "FY2026": 7174.18,
+     "FY2025": 5933.69,
+     "FY2024": 4132.43
+    },
+    "pat": {
+     "FY2026": 5345.07,
+     "FY2025": 4379.43,
+     "FY2024": 3210.25
+    },
+    "total_assets": {
+     "FY2026": 33505.52,
+     "FY2025": 32324.91,
+     "FY2024": 26420.12
+    },
+    "total_equity": {
+     "FY2026": 22258.19,
+     "FY2025": 22741.7,
+     "FY2024": 18361.09
+    }
+   }
+  },
+  "carlsberg_rhp": {
+   "company": "Carlsberg India Limited",
+   "document_type": "RHP",
+   "filing_date": "2026-12-12",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/carlsberg-india-limited-rhp_106262.html",
+   "risk_factors": 76,
+   "statement_pages": [
+    93,
+    91
+   ],
+   "figures": {
+    "revenue": {
+     "FY2026": 87087.9,
+     "FY2025": 89064.95,
+     "FY2024": 79424.91
+    },
+    "total_income": {
+     "FY2026": 88149.6,
+     "FY2025": 90181.46,
+     "FY2024": 80225.42
+    },
+    "pbt": {
+     "FY2026": 7174.18,
+     "FY2025": 5933.69,
+     "FY2024": 4132.43
+    },
+    "pat": {
+     "FY2026": 5345.07,
+     "FY2025": 4379.43,
+     "FY2024": 3210.25
+    },
+    "total_assets": {
+     "FY2026": 33505.52,
+     "FY2025": 32324.91,
+     "FY2024": 26420.12
+    },
+    "total_equity": {
+     "FY2026": 22258.19,
+     "FY2025": 22741.7,
+     "FY2024": 18361.09
+    }
+   }
+  },
+  "msedcl_drhp": {
+   "company": "Maharashtra State Electricity Distribution Company Limited",
+   "document_type": "DRHP",
+   "filing_date": "2026-12-02",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/maharashtra-state-electricity-distribution-company-limited-drhp_83102.html",
+   "risk_factors": 62,
+   "statement_pages": [
+    68,
+    67
+   ],
+   "figures": {
+    "revenue": {
+     "FY2026": 1297210.18,
+     "FY2025": 1216639.15,
+     "FY2024": 1124181.26
+    },
+    "total_income": {
+     "FY2026": 1347470.08,
+     "FY2025": 1279184.09,
+     "FY2024": 1167002.52
+    },
+    "pbt": {
+     "FY2026": 8936.75,
+     "FY2025": 9887.53,
+     "FY2024": -45677.17
+    },
+    "pat": {
+     "FY2026": 8936.75,
+     "FY2025": 9887.53,
+     "FY2024": -45677.17
+    },
+    "total_assets": {
+     "FY2026": 2043826.17,
+     "FY2025": 1987247.15,
+     "FY2024": 1871824.49
+    },
+    "total_equity": {
+     "FY2026": 148035.04,
+     "FY2025": 136062.9,
+     "FY2024": 133676.26
+    }
+   }
+  },
+  "navi_drhp": {
+   "company": "Navi Limited",
+   "document_type": "DRHP",
+   "filing_date": "2026-12-10",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/navi-limited-drhp_106341.html",
+   "risk_factors": 117,
+   "statement_pages": [
+    114,
+    112
+   ],
+   "figures": {
+    "revenue": {
+     "FY2026": 30061.65,
+     "FY2025": 25828.11,
+     "FY2024": 21987.89
+    },
+    "total_income": {
+     "FY2026": 31150.75,
+     "FY2025": 27058.31,
+     "FY2024": 28127.2
+    },
+    "total_assets": {
+     "FY2026": 176226.59,
+     "FY2025": 128963.41,
+     "FY2024": 121008.13
+    },
+    "total_equity": {
+     "FY2026": 41072.85,
+     "FY2025": 40035.73,
+     "FY2024": 40663.18
+    }
+   }
+  },
+  "polo_rhp": {
+   "company": "Hotel Polo Towers Limited",
+   "document_type": "RHP",
+   "filing_date": "2026-12-11",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/hotel-polo-towers-limited-rhp_106258.html",
+   "risk_factors": 84,
+   "statement_pages": [
+    74,
+    73
+   ],
+   "figures": {
+    "revenue": {
+     "FY2026": 1312.64,
+     "FY2025": 1179.73,
+     "FY2024": 899.33
+    },
+    "total_income": {
+     "FY2026": 1371.43,
+     "FY2025": 1236.17,
+     "FY2024": 967.74
+    },
+    "pbt": {
+     "FY2026": 309.0,
+     "FY2025": 284.4,
+     "FY2024": 158.97
+    },
+    "pat": {
+     "FY2026": 216.73,
+     "FY2025": 220.88,
+     "FY2024": 120.04
+    },
+    "total_assets": {
+     "FY2026": 3072.33,
+     "FY2025": 2693.84,
+     "FY2024": 2504.71
+    },
+    "total_equity": {
+     "FY2026": 1298.23,
+     "FY2025": 1130.01,
+     "FY2024": 1032.34
+    }
+   }
+  },
+  "supreet_rhp": {
+   "company": "Supreet Chemicals Limited",
+   "document_type": "RHP",
+   "filing_date": "2026-12-15",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/supreet-chemicals-limited-rhp_106294.html",
+   "risk_factors": 75,
+   "statement_pages": [
+    64,
+    63
+   ],
+   "figures": {
+    "revenue": {
+     "FY2026": 4072.9,
+     "FY2025": 3625.47,
+     "FY2024": 2397.56
+    },
+    "total_income": {
+     "FY2026": 4162.99,
+     "FY2025": 3691.5,
+     "FY2024": 2432.73
+    },
+    "pbt": {
+     "FY2026": 797.18,
+     "FY2025": 688.3,
+     "FY2024": 348.24
+    },
+    "pat": {
+     "FY2026": 582.22,
+     "FY2025": 519.18,
+     "FY2024": 255.94
+    },
+    "total_assets": {
+     "FY2026": 5733.4,
+     "FY2025": 5191.48,
+     "FY2024": 3387.58
+    },
+    "total_equity": {
+     "FY2026": 2941.87,
+     "FY2025": 2372.13,
+     "FY2024": 1864.79
+    }
+   }
+  },
+  "svatantra_rhp": {
+   "company": "Svatantra Microfin Limited",
+   "document_type": "RHP",
+   "filing_date": "2026-12-10",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/svatantra-microfin-limited-rhp_106218.html",
+   "risk_factors": 89,
+   "statement_pages": [
+    82,
+    80
+   ],
+   "figures": {
+    "revenue": {
+     "FY2026": 41209.11,
+     "FY2025": 34410.23,
+     "FY2024": 24292.26
+    },
+    "total_income": {
+     "FY2026": 41888.41,
+     "FY2025": 34940.08,
+     "FY2024": 24652.0
+    },
+    "pbt": {
+     "FY2026": 8543.26,
+     "FY2025": 5851.56,
+     "FY2024": 4530.4
+    },
+    "pat": {
+     "FY2026": 6493.99,
+     "FY2025": 4453.82,
+     "FY2024": 3451.38
+    },
+    "total_assets": {
+     "FY2026": 238373.83,
+     "FY2025": 159338.3,
+     "FY2024": 156816.78
+    }
+   }
+  },
+  "ujin_rhp": {
+   "company": "Ujin Pharma Limited",
+   "document_type": "RHP",
+   "filing_date": "2026-12-11",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/ujin-pharma-limited-rhp_106261.html",
+   "risk_factors": 82,
+   "statement_pages": [
+    131,
+    129
+   ],
+   "figures": {
+    "revenue": {
+     "FY2026": 21943.26,
+     "FY2025": 16288.27,
+     "FY2024": 14909.02
+    },
+    "total_income": {
+     "FY2026": 22112.6,
+     "FY2025": 16360.63,
+     "FY2024": 14973.27
+    },
+    "pbt": {
+     "FY2026": 564.06,
+     "FY2025": 180.59,
+     "FY2024": 197.3
+    },
+    "pat": {
+     "FY2026": 451.6,
+     "FY2025": 142.92,
+     "FY2024": 160.06
+    },
+    "total_assets": {
+     "FY2026": 8534.09,
+     "FY2025": 6162.9,
+     "FY2024": 4835.03
+    },
+    "total_equity": {
+     "FY2026": 1774.57,
+     "FY2025": 1322.88,
+     "FY2024": 1085.81
+    }
+   }
+  },
+  "veritas_rhp": {
+   "company": "Veritas Finance Limited",
+   "document_type": "RHP",
+   "filing_date": "2026-12-03",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/veritas-finance-limited-rhp_106210.html",
+   "risk_factors": 82,
+   "statement_pages": [
+    78,
+    77
+   ],
+   "figures": {
+    "revenue": {
+     "FY2026": 18442.11,
+     "FY2025": 15506.79,
+     "FY2024": 11112.03
+    },
+    "total_income": {
+     "FY2026": 18486.04,
+     "FY2025": 15574.0,
+     "FY2024": 11174.93
+    },
+    "pbt": {
+     "FY2026": 4360.83,
+     "FY2025": 3883.24,
+     "FY2024": 3229.64
+    },
+    "pat": {
+     "FY2026": 3303.95,
+     "FY2025": 2951.12,
+     "FY2024": 2450.52
+    },
+    "total_assets": {
+     "FY2026": 106336.5,
+     "FY2025": 85156.27,
+     "FY2024": 64215.93
+    },
+    "total_equity": {
+     "FY2026": 31268.78,
+     "FY2025": 27831.75,
+     "FY2024": 23295.54
+    }
+   }
+  }
+ }
+}

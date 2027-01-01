@@ -1,8 +1,8 @@
 {
-  "commit": "431cb7a",
+  "commit": "23b3a7f",
   "summary": {
-    "total": 42,
-    "correct": 42,
+    "total": 48,
+    "correct": 48,
     "not_found": 0,
     "wrong": 0
   },
@@ -81,7 +81,7 @@
     },
     {
       "ipo": "hdbfs_ipo",
-      "metric": "net_worth",
+      "metric": "total_equity",
       "year": "FY2025",
       "want": 158197.5,
       "got": 158197.5,
@@ -89,7 +89,7 @@
     },
     {
       "ipo": "hdbfs_ipo",
-      "metric": "net_worth",
+      "metric": "total_equity",
       "year": "FY2024",
       "want": 137427.1,
       "got": 137427.1,
@@ -97,10 +97,34 @@
     },
     {
       "ipo": "hdbfs_ipo",
-      "metric": "net_worth",
+      "metric": "total_equity",
       "year": "FY2023",
       "want": 114369.7,
       "got": 114369.7,
+      "result": "correct"
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "net_worth",
+      "year": "FY2025",
+      "want": 149365.0,
+      "got": 149365.0,
+      "result": "correct"
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "net_worth",
+      "year": "FY2024",
+      "want": 128027.6,
+      "got": 128027.6,
+      "result": "correct"
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "net_worth",
+      "year": "FY2023",
+      "want": 104360.9,
+      "got": 104360.9,
       "result": "correct"
     },
     {
@@ -225,7 +249,7 @@
     },
     {
       "ipo": "moel_ipo",
-      "metric": "net_worth",
+      "metric": "total_equity",
       "year": "FY2026",
       "want": 4661.87,
       "got": 4661.87,
@@ -233,7 +257,7 @@
     },
     {
       "ipo": "moel_ipo",
-      "metric": "net_worth",
+      "metric": "total_equity",
       "year": "FY2025",
       "want": 3798.97,
       "got": 3798.97,
@@ -241,10 +265,34 @@
     },
     {
       "ipo": "moel_ipo",
-      "metric": "net_worth",
+      "metric": "total_equity",
       "year": "FY2024",
       "want": 3008.91,
       "got": 3008.91,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "net_worth",
+      "year": "FY2026",
+      "want": 4610.27,
+      "got": 4610.27,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "net_worth",
+      "year": "FY2025",
+      "want": 3747.37,
+      "got": 3747.37,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "net_worth",
+      "year": "FY2024",
+      "want": 2957.31,
+      "got": 2957.31,
       "result": "correct"
     },
     {

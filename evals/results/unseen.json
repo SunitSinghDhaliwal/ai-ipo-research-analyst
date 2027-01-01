@@ -1,0 +1,1835 @@
+{
+  "commit": "23b3a7f",
+  "summary": {
+    "filings": 11,
+    "figures": 189,
+    "correct": 189,
+    "not_found": 0,
+    "wrong": 0,
+    "details_correct": "44/44"
+  },
+  "details": [
+    {
+      "filing": "atomberg_drhp",
+      "field": "company",
+      "want": "Atomberg Technologies Limited",
+      "got": "Atomberg Technologies Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "field": "document_type",
+      "want": "DRHP",
+      "got": "DRHP",
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "field": "filing_date",
+      "want": "2026-08-20",
+      "got": "2026-08-20",
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "field": "risk_factors",
+      "want": 95,
+      "got": 95,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "field": "company",
+      "want": "Atomberg Technologies Limited",
+      "got": "Atomberg Technologies Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "field": "document_type",
+      "want": "RHP",
+      "got": "RHP",
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "field": "filing_date",
+      "want": "2026-12-06",
+      "got": "2026-12-06",
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "field": "risk_factors",
+      "want": 93,
+      "got": 93,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "field": "company",
+      "want": "Carlsberg India Limited",
+      "got": "Carlsberg India Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "field": "document_type",
+      "want": "DRHP",
+      "got": "DRHP",
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "field": "filing_date",
+      "want": "2026-10-27",
+      "got": "2026-10-27",
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "field": "risk_factors",
+      "want": 76,
+      "got": 76,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "field": "company",
+      "want": "Carlsberg India Limited",
+      "got": "Carlsberg India Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "field": "document_type",
+      "want": "RHP",
+      "got": "RHP",
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "field": "filing_date",
+      "want": "2026-12-12",
+      "got": "2026-12-12",
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "field": "risk_factors",
+      "want": 76,
+      "got": 76,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "field": "company",
+      "want": "Maharashtra State Electricity Distribution Company Limited",
+      "got": "Maharashtra State Electricity Distribution Company Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "field": "document_type",
+      "want": "DRHP",
+      "got": "DRHP",
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "field": "filing_date",
+      "want": "2026-12-02",
+      "got": "2026-12-02",
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "field": "risk_factors",
+      "want": 62,
+      "got": 62,
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "field": "company",
+      "want": "Navi Limited",
+      "got": "Navi Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "field": "document_type",
+      "want": "DRHP",
+      "got": "DRHP",
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "field": "filing_date",
+      "want": "2026-12-10",
+      "got": "2026-12-10",
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "field": "risk_factors",
+      "want": 117,
+      "got": 117,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "field": "company",
+      "want": "Hotel Polo Towers Limited",
+      "got": "Hotel Polo Towers Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "field": "document_type",
+      "want": "RHP",
+      "got": "RHP",
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "field": "filing_date",
+      "want": "2026-12-11",
+      "got": "2026-12-11",
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "field": "risk_factors",
+      "want": 84,
+      "got": 84,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "field": "company",
+      "want": "Supreet Chemicals Limited",
+      "got": "Supreet Chemicals Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "field": "document_type",
+      "want": "RHP",
+      "got": "RHP",
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "field": "filing_date",
+      "want": "2026-12-15",
+      "got": "2026-12-15",
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "field": "risk_factors",
+      "want": 75,
+      "got": 75,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "field": "company",
+      "want": "Svatantra Microfin Limited",
+      "got": "Svatantra Microfin Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "field": "document_type",
+      "want": "RHP",
+      "got": "RHP",
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "field": "filing_date",
+      "want": "2026-12-10",
+      "got": "2026-12-10",
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "field": "risk_factors",
+      "want": 89,
+      "got": 89,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "field": "company",
+      "want": "Ujin Pharma Limited",
+      "got": "Ujin Pharma Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "field": "document_type",
+      "want": "RHP",
+      "got": "RHP",
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "field": "filing_date",
+      "want": "2026-12-11",
+      "got": "2026-12-11",
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "field": "risk_factors",
+      "want": 82,
+      "got": 82,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "field": "company",
+      "want": "Veritas Finance Limited",
+      "got": "Veritas Finance Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "field": "document_type",
+      "want": "RHP",
+      "got": "RHP",
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "field": "filing_date",
+      "want": "2026-12-03",
+      "got": "2026-12-03",
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "field": "risk_factors",
+      "want": 82,
+      "got": 82,
+      "result": "correct"
+    }
+  ],
+  "rows": [
+    {
+      "filing": "atomberg_drhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 12937.67,
+      "got": 12937.67,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 9595.12,
+      "got": 9595.12,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 7969.76,
+      "got": 7969.76,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 13240.34,
+      "got": 13240.34,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 10006.53,
+      "got": 10006.53,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 8259.25,
+      "got": 8259.25,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": -1488.81,
+      "got": -1488.81,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": -1174.05,
+      "got": -1174.05,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": -1990.8,
+      "got": -1990.8,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": -1488.81,
+      "got": -1488.81,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": -1174.05,
+      "got": -1174.05,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": -1990.8,
+      "got": -1990.8,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 11946.38,
+      "got": 11946.38,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 9511.26,
+      "got": 9511.26,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 8449.72,
+      "got": 8449.72,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 1861.46,
+      "got": 1861.46,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 947.1,
+      "got": 947.1,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_drhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 2013.71,
+      "got": 2013.71,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 12937.67,
+      "got": 12937.67,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 9595.12,
+      "got": 9595.12,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 7969.76,
+      "got": 7969.76,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 13240.34,
+      "got": 13240.34,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 10006.53,
+      "got": 10006.53,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 8259.25,
+      "got": 8259.25,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": -1488.81,
+      "got": -1488.81,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": -1174.05,
+      "got": -1174.05,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": -1990.8,
+      "got": -1990.8,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": -1488.81,
+      "got": -1488.81,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": -1174.05,
+      "got": -1174.05,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": -1990.8,
+      "got": -1990.8,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 11946.38,
+      "got": 11946.38,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 9511.25,
+      "got": 9511.25,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 8449.72,
+      "got": 8449.72,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 1861.46,
+      "got": 1861.46,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 947.09,
+      "got": 947.09,
+      "result": "correct"
+    },
+    {
+      "filing": "atomberg_rhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 2013.71,
+      "got": 2013.71,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 87087.9,
+      "got": 87087.9,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 89064.95,
+      "got": 89064.95,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 79424.91,
+      "got": 79424.91,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 88149.6,
+      "got": 88149.6,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 90181.46,
+      "got": 90181.46,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 80225.42,
+      "got": 80225.42,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 7174.18,
+      "got": 7174.18,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 5933.69,
+      "got": 5933.69,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": 4132.43,
+      "got": 4132.43,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 5345.07,
+      "got": 5345.07,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 4379.43,
+      "got": 4379.43,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 3210.25,
+      "got": 3210.25,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 33505.52,
+      "got": 33505.52,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 32324.91,
+      "got": 32324.91,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 26420.12,
+      "got": 26420.12,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 22258.19,
+      "got": 22258.19,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 22741.7,
+      "got": 22741.7,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_drhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 18361.09,
+      "got": 18361.09,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 87087.9,
+      "got": 87087.9,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 89064.95,
+      "got": 89064.95,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 79424.91,
+      "got": 79424.91,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 88149.6,
+      "got": 88149.6,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 90181.46,
+      "got": 90181.46,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 80225.42,
+      "got": 80225.42,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 7174.18,
+      "got": 7174.18,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 5933.69,
+      "got": 5933.69,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": 4132.43,
+      "got": 4132.43,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 5345.07,
+      "got": 5345.07,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 4379.43,
+      "got": 4379.43,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 3210.25,
+      "got": 3210.25,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 33505.52,
+      "got": 33505.52,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 32324.91,
+      "got": 32324.91,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 26420.12,
+      "got": 26420.12,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 22258.19,
+      "got": 22258.19,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 22741.7,
+      "got": 22741.7,
+      "result": "correct"
+    },
+    {
+      "filing": "carlsberg_rhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 18361.09,
+      "got": 18361.09,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 1297210.18,
+      "got": 1297210.18,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 1216639.15,
+      "got": 1216639.15,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 1124181.26,
+      "got": 1124181.26,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 1347470.08,
+      "got": 1347470.08,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 1279184.09,
+      "got": 1279184.09,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 1167002.52,
+      "got": 1167002.52,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 8936.75,
+      "got": 8936.75,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 9887.53,
+      "got": 9887.53,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": -45677.17,
+      "got": -45677.17,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 8936.75,
+      "got": 8936.75,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 9887.53,
+      "got": 9887.53,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": -45677.17,
+      "got": -45677.17,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 2043826.17,
+      "got": 2043826.17,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 1987247.15,
+      "got": 1987247.15,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 1871824.49,
+      "got": 1871824.49,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 148035.04,
+      "got": 148035.04,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 136062.9,
+      "got": 136062.9,
+      "result": "correct"
+    },
+    {
+      "filing": "msedcl_drhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 133676.26,
+      "got": 133676.26,
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 30061.65,
+      "got": 30061.65,
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 25828.11,
+      "got": 25828.11,
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 21987.89,
+      "got": 21987.89,
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 31150.75,
+      "got": 31150.75,
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 27058.31,
+      "got": 27058.31,
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 28127.2,
+      "got": 28127.2,
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 176226.59,
+      "got": 176226.59,
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 128963.41,
+      "got": 128963.41,
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 121008.13,
+      "got": 121008.13,
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 41072.85,
+      "got": 41072.85,
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 40035.73,
+      "got": 40035.73,
+      "result": "correct"
+    },
+    {
+      "filing": "navi_drhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 40663.18,
+      "got": 40663.18,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 1312.64,
+      "got": 1312.64,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 1179.73,
+      "got": 1179.73,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 899.33,
+      "got": 899.33,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 1371.43,
+      "got": 1371.43,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 1236.17,
+      "got": 1236.17,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 967.74,
+      "got": 967.74,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 309.0,
+      "got": 309.0,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 284.4,
+      "got": 284.4,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": 158.97,
+      "got": 158.97,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 216.73,
+      "got": 216.73,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 220.88,
+      "got": 220.88,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 120.04,
+      "got": 120.04,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 3072.33,
+      "got": 3072.33,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 2693.84,
+      "got": 2693.84,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 2504.71,
+      "got": 2504.71,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 1298.23,
+      "got": 1298.23,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 1130.01,
+      "got": 1130.01,
+      "result": "correct"
+    },
+    {
+      "filing": "polo_rhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 1032.34,
+      "got": 1032.34,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 4072.9,
+      "got": 4072.9,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 3625.47,
+      "got": 3625.47,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 2397.56,
+      "got": 2397.56,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 4162.99,
+      "got": 4162.99,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 3691.5,
+      "got": 3691.5,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 2432.73,
+      "got": 2432.73,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 797.18,
+      "got": 797.18,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 688.3,
+      "got": 688.3,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": 348.24,
+      "got": 348.24,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 582.22,
+      "got": 582.22,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 519.18,
+      "got": 519.18,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 255.94,
+      "got": 255.94,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 5733.4,
+      "got": 5733.4,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 5191.48,
+      "got": 5191.48,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 3387.58,
+      "got": 3387.58,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 2941.87,
+      "got": 2941.87,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 2372.13,
+      "got": 2372.13,
+      "result": "correct"
+    },
+    {
+      "filing": "supreet_rhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 1864.79,
+      "got": 1864.79,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 41209.11,
+      "got": 41209.11,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 34410.23,
+      "got": 34410.23,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 24292.26,
+      "got": 24292.26,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 41888.41,
+      "got": 41888.41,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 34940.08,
+      "got": 34940.08,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 24652.0,
+      "got": 24652.0,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 8543.26,
+      "got": 8543.26,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 5851.56,
+      "got": 5851.56,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": 4530.4,
+      "got": 4530.4,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 6493.99,
+      "got": 6493.99,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 4453.82,
+      "got": 4453.82,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 3451.38,
+      "got": 3451.38,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 238373.83,
+      "got": 238373.83,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 159338.3,
+      "got": 159338.3,
+      "result": "correct"
+    },
+    {
+      "filing": "svatantra_rhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 156816.78,
+      "got": 156816.78,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 21943.26,
+      "got": 21943.26,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 16288.27,
+      "got": 16288.27,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 14909.02,
+      "got": 14909.02,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 22112.6,
+      "got": 22112.6,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 16360.63,
+      "got": 16360.63,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 14973.27,
+      "got": 14973.27,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 564.06,
+      "got": 564.06,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 180.59,
+      "got": 180.59,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": 197.3,
+      "got": 197.3,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 451.6,
+      "got": 451.6,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 142.92,
+      "got": 142.92,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 160.06,
+      "got": 160.06,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 8534.09,
+      "got": 8534.09,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 6162.9,
+      "got": 6162.9,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 4835.03,
+      "got": 4835.03,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 1774.57,
+      "got": 1774.57,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 1322.88,
+      "got": 1322.88,
+      "result": "correct"
+    },
+    {
+      "filing": "ujin_rhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 1085.81,
+      "got": 1085.81,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 18442.11,
+      "got": 18442.11,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 15506.79,
+      "got": 15506.79,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 11112.03,
+      "got": 11112.03,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 18486.04,
+      "got": 18486.04,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 15574.0,
+      "got": 15574.0,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 11174.93,
+      "got": 11174.93,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 4360.83,
+      "got": 4360.83,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 3883.24,
+      "got": 3883.24,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": 3229.64,
+      "got": 3229.64,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 3303.95,
+      "got": 3303.95,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 2951.12,
+      "got": 2951.12,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 2450.52,
+      "got": 2450.52,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 106336.5,
+      "got": 106336.5,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 85156.27,
+      "got": 85156.27,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 64215.93,
+      "got": 64215.93,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 31268.78,
+      "got": 31268.78,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 27831.75,
+      "got": 27831.75,
+      "result": "correct"
+    },
+    {
+      "filing": "veritas_rhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 23295.54,
+      "got": 23295.54,
+      "result": "correct"
+    }
+  ]
+}

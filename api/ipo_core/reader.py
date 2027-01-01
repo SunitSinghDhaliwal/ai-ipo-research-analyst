@@ -11,6 +11,8 @@ from datetime import datetime
 from typing import Any, Callable, Dict, List, Optional
 
 from .figures import strict_concept
+from .statements import find_statements
+from .litigation import has_litigation_table
 from .sections import build_document_section_hierarchy
 from .text_tables import extract_text_tables
 
@@ -44,6 +46,7 @@ def detect_type(texts: List[str]) -> Optional[str]:
 
 def detect_company(cover: str) -> Optional[str]:
     """The issuer's name is printed in capitals just above its Corporate Identity Number."""
+    cover = re.sub(r"\((?:formerly|previously|earlier|erstwhile)[^)]*\)", "", cover, flags=re.I)
     lines = [re.sub(r"\s+", " ", ln).strip(" .") for ln in cover.split("\n")]
     cin = next((i for i, ln in enumerate(lines) if re.match(r"(corporate identity n|cin\b)", ln, re.I)), None)
     name = re.compile(r"[A-Z0-9][A-Z0-9 &.,'’()/-]*\bLIMITED$")
@@ -120,6 +123,9 @@ def read_pdf(data: bytes, progress: Callable[[str, float], None] = lambda stage,
 
     tables: List[Dict[str, Any]] = []
     wanted = [i for i, t in enumerate(texts) if has_headline_figure(t)]
+    litigation = next((i for i, t in enumerate(texts) if i >= 10 and has_litigation_table(t)), None)
+    if litigation is not None:
+        wanted = sorted(set(wanted) | {litigation, min(litigation + 1, len(texts) - 1)})
     covered = set()
     for n, i in enumerate(wanted):
         progress("tables", n / len(wanted))
@@ -181,7 +187,7 @@ def build_records(filing: Dict[str, Any], is_latest: bool) -> Dict[str, List[Dic
                **sections.get(p["page"], {}), "text": piece}
               for p in pages for n, piece in enumerate(split_text(p["text"]), 1)]
     tables, seen = [], {}
-    for t in filing["tables"]:
+    for t in find_statements(filing["pages"]) + filing["tables"]:
         where = (t["page"], t["kind"])
         seen[where] = seen.get(where, 0) + 1
         tables.append({**base, "table_id": f"{prefix}_p{t['page']}_{t['kind']}{seen[where]}", "page": t["page"],
