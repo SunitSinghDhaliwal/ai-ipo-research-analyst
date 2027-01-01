@@ -26,6 +26,7 @@ from embeddings import get_embedding_model
 from table_documents import load_table_documents
 from ingest import ingest_document
 from chunker import create_chunks
+from registry import demote_older_filings
 
 DEFAULT_VECTORSTORE_DIR = "data/vectorstore/ipo_knowledge_base"
 DEFAULT_COLLECTION_NAME = "ipo_knowledge_base"
@@ -80,7 +81,8 @@ def index_into_chroma(
     ids: List[str],
     vectorstore_dir: str = DEFAULT_VECTORSTORE_DIR,
     collection_name: str = DEFAULT_COLLECTION_NAME,
-    batch_size: int = 500
+    batch_size: int = 128,
+    only_missing: bool = False
 ):
     """
     Indexes document objects and table representations into the shared Chroma collection.
@@ -88,7 +90,7 @@ def index_into_chroma(
     """
     if not documents:
         print("No documents to index.")
-        return
+        return None
 
     print(f"\nInitializing Chroma collection '{collection_name}' at '{vectorstore_dir}'...")
     embedding_model = get_embedding_model()
@@ -97,6 +99,15 @@ def index_into_chroma(
         embedding_function=embedding_model,
         persist_directory=str(vectorstore_dir)
     )
+
+    if only_missing:
+        # Lets an interrupted build resume, and makes re-running it cheap
+        have = set()
+        for i in range(0, len(ids), 1000):
+            have.update(vector_store._collection.get(ids=ids[i:i + 1000], include=[])["ids"])
+        todo = [(d, i) for d, i in zip(documents, ids) if i not in have]
+        print(f"{len(have)} already indexed, {len(todo)} to add.")
+        documents, ids = [d for d, _ in todo], [i for _, i in todo]
 
     total = len(documents)
     print(f"Indexing {total} items in batches of {batch_size}...")
@@ -109,6 +120,7 @@ def index_into_chroma(
         print(f"  Indexed items {i + 1} to {end} / {total}")
 
     print("Vector store indexing complete!")
+    return vector_store
 
 
 def run_pipeline(
@@ -117,12 +129,13 @@ def run_pipeline(
     ipo_id: str = "moel_ipo",
     doc_type: str = "DRHP",
     version: str = "drhp_v1",
-    filing_date: str = "2024-03-20",
+    filing_date: str = "2026-09-13",
     is_latest: bool = True,
     processed_dir: Optional[str] = None,
     vectorstore_dir: str = DEFAULT_VECTORSTORE_DIR,
     collection_name: str = DEFAULT_COLLECTION_NAME,
-    index_only: bool = False
+    index_only: bool = False,
+    only_missing: bool = False
 ):
     """
     Executes end-to-end ingestion and indexing for an IPO document.
@@ -154,12 +167,17 @@ def run_pipeline(
 
     print(f"\n--- 3. Indexing into Chroma Knowledge Base ---")
     docs, ids = load_chunks_and_tables(out_dir)
-    index_into_chroma(
+    vector_store = index_into_chroma(
         documents=docs,
         ids=ids,
         vectorstore_dir=vectorstore_dir,
-        collection_name=collection_name
+        collection_name=collection_name,
+        only_missing=only_missing
     )
+    if is_latest and vector_store is not None and not index_only:
+        demoted = demote_older_filings(ipo_id, keep=out_dir, vector_store=vector_store)
+        if demoted:
+            print(f"No longer the latest filing: {', '.join(demoted)}")
 
 
 if __name__ == "__main__":

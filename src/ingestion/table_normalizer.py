@@ -27,7 +27,7 @@ def normalize_table(
     document_type="DRHP",
     ipo_id="moel_ipo",
     document_version="drhp_v1",
-    filing_date="2024-03-20",
+    filing_date="2026-09-13",
     is_latest=True
 ):
     """

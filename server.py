@@ -1,3 +1,4 @@
+import copy
 import os
 import sys
 import json
@@ -8,7 +9,7 @@ from dotenv import load_dotenv
 
 # Setup paths
 PROJECT_ROOT = Path(__file__).resolve().parent
-for sub in ["src", "src/agents", "src/generation", "src/retrieval", "src/tools", "src/utils", "scripts"]:
+for sub in ["api", "src", "src/ingestion", "src/agents", "src/generation", "src/retrieval", "src/tools", "src/utils", "scripts"]:
     p = str(PROJECT_ROOT / sub)
     if p not in sys.path:
         sys.path.insert(0, p)
@@ -27,6 +28,7 @@ from graph import run_ipo_agent
 import hybrid_retriever
 from bm25_retriever import load_all_documents, build_bm25_index
 from ingest_ipo import run_pipeline
+from registry import clean_ipo_id as normalise_ipo_id
 
 app = FastAPI(
     title="IPO Research Agent API",
@@ -42,6 +44,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+MAX_UPLOAD_BYTES = 100 * 2**20
 
 STATIC_DIR = PROJECT_ROOT / "static"
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
@@ -124,7 +128,7 @@ def discover_all_companies() -> List[Dict[str, Any]]:
     Discovers all ingested companies from data/processed directory,
     merging known metadata with any newly uploaded/ingested IPOs.
     """
-    companies_dict = dict(KNOWN_COMPANIES)
+    companies_dict = copy.deepcopy(KNOWN_COMPANIES)
     processed_dir = PROJECT_ROOT / "data" / "processed"
 
     if processed_dir.exists():
@@ -202,14 +206,14 @@ async def health():
 
 
 @app.get("/api/companies")
-async def get_companies():
+def get_companies():
     """Returns list of all available IPO companies and document scopes."""
     companies = discover_all_companies()
     return {"companies": companies}
 
 
 @app.post("/api/research", response_model=ResearchResponse)
-async def research(req: ResearchRequest):
+def research(req: ResearchRequest):
     """
     Executes grounded research query through the LangGraph pipeline.
     Preserves document scoping and cross-IPO isolation.
@@ -246,7 +250,7 @@ async def research(req: ResearchRequest):
 
 
 @app.post("/api/upload")
-async def upload_document(
+def upload_document(
     file: UploadFile = File(...),
     company: str = Form(...),
     ipo_id: str = Form(...),
@@ -258,10 +262,17 @@ async def upload_document(
     Uploads and indexes a new IPO prospectus PDF into Chroma and BM25 knowledge base.
     Uses the existing generalized ingestion pipeline without modifying backend architecture.
     """
-    if not file.filename.lower().endswith(".pdf"):
+    if not (file.filename or "").lower().endswith(".pdf") or file.file.read(5) != b"%PDF-":
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
+    file.file.seek(0, 2)
+    if file.file.tell() > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail=f"PDF is larger than {MAX_UPLOAD_BYTES // 2**20} MB.")
+    file.file.seek(0)
 
-    clean_ipo_id = ipo_id.strip().lower().replace(" ", "_")
+    try:
+        clean_ipo_id = normalise_ipo_id(ipo_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     clean_doc_type = doc_type.strip().upper()
     if clean_doc_type not in ["DRHP", "RHP"]:
         raise HTTPException(status_code=400, detail="Document type must be 'DRHP' or 'RHP'.")
@@ -273,7 +284,7 @@ async def upload_document(
     # 1. Save uploaded PDF
     raw_dir = PROJECT_ROOT / "data" / "raw" / clean_ipo_id / clean_doc_type.lower()
     raw_dir.mkdir(parents=True, exist_ok=True)
-    pdf_path = raw_dir / file.filename
+    pdf_path = raw_dir / f"{clean_ipo_id}_{clean_doc_type.lower()}.pdf"  # never trust the uploaded name
 
     with open(pdf_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)

@@ -1,3 +1,5 @@
+from collections import Counter
+
 from bm25_retriever import (
     load_all_documents,
     build_bm25_index,
@@ -152,6 +154,19 @@ def resolve_document_filter(document_target="latest", metadata_filter=None, ipo_
     return merged
 
 
+def index_health():
+    """
+    Chunks on disk vs vectors in Chroma, per company. A company missing from the
+    index silently falls back to keyword search, so this is surfaced in /api/health.
+    """
+    expected = Counter(d["metadata"].get("ipo_id") for d in documents)
+    report = {}
+    for ipo, n in sorted(expected.items()):
+        got = len(vector_store._collection.get(where={"ipo_id": ipo}, include=[])["ids"])
+        report[ipo] = {"documents": n, "vectors": got, "ok": got >= n}
+    return report
+
+
 # --------------------------------------------------
 # Main retrieval interface
 # --------------------------------------------------
@@ -206,8 +221,8 @@ def hybrid_search(
             k=v_k,
             filter=effective_filter
         )
-    except Exception:
-        # Fallback if vectorstore encounters filtering incompatibility on empty collection
+    except Exception as e:
+        print(f"WARNING: dense search failed, using keyword search only: {e}")
         vector_results = []
 
     # ----------------------------------------------
