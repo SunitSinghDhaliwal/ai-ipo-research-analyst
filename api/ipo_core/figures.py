@@ -23,7 +23,7 @@ def parse_number(cell: Any) -> Optional[float]:
 
 
 def _is_bare_year(cell: Any) -> bool:
-    return bool(re.fullmatch(r"(19|20)\d{2}", str(cell or "").strip()))
+    return bool(re.fullmatch(r"(\d{1,2},\s*)?(19|20)\d{2}", str(cell or "").strip()))  # or the end of a date, "31, 2025"
 
 
 def parse_period(text: str) -> Optional[str]:
@@ -133,6 +133,10 @@ def row_values(row: List[Any], periods: Dict[int, str]) -> Dict[str, float]:
                 cells.append((col, v))
     if not cells:
         return {}
+    printed = [col for col in range(1, len(row)) if re.fullmatch(r"\s*[-–—]\s*", str(row[col] or ""))] + [c for c, _ in cells]
+    if len(printed) == len(names) and len(cells) < len(names):
+        amounts = dict(cells)  # a dash is a nil amount, which still holds its column's place
+        return {p: amounts[c] for p, c in zip(names, sorted(printed)) if c in amounts}
     if len(cells) == len(names):
         return {p: v for p, (_, v) in zip(names, cells)}
     if len(cells) % len(names) == 0:
@@ -164,7 +168,7 @@ _LABELS = [
     ("ebitda", r"ebitda"),
     ("pbt", rf"profit before tax( pbt)?( {_FOR_YEAR})?"),
     ("pat", rf"(net )?profit (after tax( pat)?( {_FOR_YEAR})?|{_FOR_YEAR}( after tax)?( pat)?)"),
-    ("total_assets", r"total assets"),
+    ("total_assets", r"total assets( and regulatory deferral account( debit)? balances?)?"),
     ("net_worth", r"net worth"),
     ("total_equity", r"total equity"),
     ("debt", r"total borrowings?"),
@@ -179,10 +183,15 @@ CONCEPT_NAMES = {
 }
 
 
+_REF = r"(?:[IVXivx]+|[A-Za-z])"
+
+
 def strict_concept(label: str) -> Optional[str]:
     """Whole-label match, so 'PAT margin' or 'Revenue from exports' never count as the headline metric."""
     s = re.sub(r"\((?:\d+|₹[^)]*|in ₹[^)]*)\)", " ", label or "")
-    s = re.sub(r"\([IVXivx]+(?:\s*[-–+]\s*[IVXivx]+)*(?:\s*=\s*[IVXivx]+)?\)|\([A-Za-z]\)", " ", s)  # row references
+    s = re.sub(r"^\s*(?:[IVX]+|[a-z])[.)]\s+", "", s)  # "III. Total Income"
+    s = re.sub(rf"\(\s*{_REF}(?:\s*[-–+=]\s*\(?{_REF}\)?)*\s*\)(?:\s*[-–+=]\s*\(?{_REF}\)?)*", " ", s)  # "(D=A+B+C)", "(G)=(C)+(F)"
+    s = re.sub(r",?\s*\bas restated\b", " ", s, flags=re.I)
     s = re.sub(r"[^a-z ]", " ", s.lower())
     if "profit" not in s:
         s = re.sub(r"\bloss\b", "profit", s)  # "Restated (Loss) after tax"
@@ -214,7 +223,10 @@ def annual_figures(tables: List[Dict[str, Any]], default_unit: str) -> Dict[str,
         periods, start = column_periods(rows)
         if not periods:
             continue
-        unit = detect_unit(" ".join(str(c) for r in rows[:start + 1] for c in r if c)) or default_unit
+        header = " ".join(str(c) for r in rows[:start + 1] for c in r if c)
+        if re.search(r"pro\s?-?\s?forma", header, re.I):
+            continue  # what results might have been, not what was reported
+        unit = detect_unit(header) or default_unit
         entries = []
         for row in rows[start:]:
             concept = strict_concept(row_label(row))
@@ -247,6 +259,9 @@ def annual_figures(tables: List[Dict[str, Any]], default_unit: str) -> Dict[str,
             n = sum(1 for s in seen if _agrees(_in_millions(s[0], s[1]), _in_millions(value, unit)))
         elif len(ranked) > 1 and ranked[1][1] == n:
             continue  # the filing's tables disagree and neither value dominates
+        equity = stated.get(("total_equity", period))
+        if concept == "net_worth" and equity and abs(_in_millions(value, unit) - _in_millions(equity[0], equity[1])) > 0.5 * abs(_in_millions(equity[0], equity[1])):
+            continue  # too far from the group's equity to be its own net worth, so probably a subsidiary's
         out.setdefault(concept, {})[period] = {
             "value": value, "unit": unit, "source_id": src[2], "page": src[3], "seen_in": n, "candidates": len(seen)}
     return out

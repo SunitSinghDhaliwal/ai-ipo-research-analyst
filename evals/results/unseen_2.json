@@ -1,0 +1,1887 @@
+{
+  "commit": "b580550",
+  "summary": {
+    "filings": 10,
+    "figures": 199,
+    "correct": 187,
+    "not_found": 12,
+    "wrong": 0,
+    "details_correct": "40/40"
+  },
+  "details": [
+    {
+      "filing": "sagar_rhp",
+      "field": "company",
+      "want": "Sagar Defence Engineering Limited",
+      "got": "Sagar Defence Engineering Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "field": "document_type",
+      "want": "RHP",
+      "got": "RHP",
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "field": "filing_date",
+      "want": "2026-12-16",
+      "got": "2026-12-16",
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "field": "risk_factors",
+      "want": 103,
+      "got": 103,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "field": "company",
+      "want": "Anjali Labtech Limited",
+      "got": "Anjali Labtech Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "field": "document_type",
+      "want": "RHP",
+      "got": "RHP",
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "field": "filing_date",
+      "want": "2026-12-14",
+      "got": "2026-12-14",
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "field": "risk_factors",
+      "want": 93,
+      "got": 93,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "field": "company",
+      "want": "APPL Containers Limited",
+      "got": "Appl Containers Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "field": "document_type",
+      "want": "RHP",
+      "got": "RHP",
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "field": "filing_date",
+      "want": "2026-12-09",
+      "got": "2026-12-09",
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "field": "risk_factors",
+      "want": 75,
+      "got": 75,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "field": "company",
+      "want": "Social Worth Technologies Limited",
+      "got": "Social Worth Technologies Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "field": "document_type",
+      "want": "RHP",
+      "got": "RHP",
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "field": "filing_date",
+      "want": "2026-12-04",
+      "got": "2026-12-04",
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "field": "risk_factors",
+      "want": 80,
+      "got": 80,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "field": "company",
+      "want": "Oswal Cables Limited",
+      "got": "Oswal Cables Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "field": "document_type",
+      "want": "RHP",
+      "got": "RHP",
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "field": "filing_date",
+      "want": "2026-12-21",
+      "got": "2026-12-21",
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "field": "risk_factors",
+      "want": 82,
+      "got": 82,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "field": "company",
+      "want": "Sillverton Industries Limited",
+      "got": "Sillverton Industries Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "field": "document_type",
+      "want": "RHP",
+      "got": "RHP",
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "field": "filing_date",
+      "want": "2026-12-10",
+      "got": "2026-12-10",
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "field": "risk_factors",
+      "want": 72,
+      "got": 72,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "field": "company",
+      "want": "Fareye Technologies Limited",
+      "got": "Fareye Technologies Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "field": "document_type",
+      "want": "DRHP",
+      "got": "DRHP",
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "field": "filing_date",
+      "want": "2026-12-28",
+      "got": "2026-12-28",
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "field": "risk_factors",
+      "want": 79,
+      "got": 79,
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "field": "company",
+      "want": "Acko Technology & Services Limited",
+      "got": "Acko Technology & Services Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "field": "document_type",
+      "want": "DRHP",
+      "got": "DRHP",
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "field": "filing_date",
+      "want": "2026-12-21",
+      "got": "2026-12-21",
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "field": "risk_factors",
+      "want": 88,
+      "got": 88,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "field": "company",
+      "want": "NLC India Renewables Limited",
+      "got": "NLC India Renewables Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "field": "document_type",
+      "want": "DRHP",
+      "got": "DRHP",
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "field": "filing_date",
+      "want": "2026-11-18",
+      "got": "2026-11-18",
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "field": "risk_factors",
+      "want": 80,
+      "got": 80,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "field": "company",
+      "want": "Razorpay Software Limited",
+      "got": "Razorpay Software Limited",
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "field": "document_type",
+      "want": "DRHP",
+      "got": "DRHP",
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "field": "filing_date",
+      "want": "2026-12-02",
+      "got": "2026-12-02",
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "field": "risk_factors",
+      "want": 73,
+      "got": 73,
+      "result": "correct"
+    }
+  ],
+  "rows": [
+    {
+      "filing": "sagar_rhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 2545.88,
+      "got": 2545.88,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 1038.77,
+      "got": 1038.77,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 395.01,
+      "got": 395.01,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 2649.52,
+      "got": 2649.52,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 1190.09,
+      "got": 1190.09,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 400.85,
+      "got": 400.85,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 1103.25,
+      "got": 1103.25,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 456.4,
+      "got": 456.4,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": -83.81,
+      "got": -83.81,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 879.03,
+      "got": 879.03,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 308.58,
+      "got": 308.58,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": -62.6,
+      "got": -62.6,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 6195.55,
+      "got": 6195.55,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 3516.03,
+      "got": 3516.03,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 762.25,
+      "got": 762.25,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 4514.42,
+      "got": 4514.42,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 2679.78,
+      "got": 2679.78,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": -14.37,
+      "got": -14.37,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "net_worth",
+      "year": "FY2026",
+      "want": 4514.42,
+      "got": 4514.42,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "net_worth",
+      "year": "FY2025",
+      "want": 2679.78,
+      "got": 2679.78,
+      "result": "correct"
+    },
+    {
+      "filing": "sagar_rhp",
+      "metric": "net_worth",
+      "year": "FY2024",
+      "want": -14.37,
+      "got": -14.37,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 6155.13,
+      "got": 6155.13,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 4725.0,
+      "got": 4725.0,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 2231.87,
+      "got": 2231.87,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 6243.88,
+      "got": 6243.88,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 4784.81,
+      "got": 4784.81,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 2278.6,
+      "got": 2278.6,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 2412.93,
+      "got": 2412.93,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 1750.61,
+      "got": 1750.61,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": 1106.88,
+      "got": 1106.88,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 2009.23,
+      "got": 2009.23,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 1467.88,
+      "got": 1467.88,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 900.61,
+      "got": 900.61,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 9803.11,
+      "got": 9803.11,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 5800.41,
+      "got": 5800.41,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 3164.51,
+      "got": 3164.51,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 5187.99,
+      "got": 5187.99,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 3185.28,
+      "got": 3185.28,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 1723.39,
+      "got": 1723.39,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "net_worth",
+      "year": "FY2026",
+      "want": 5189.63,
+      "got": 5189.63,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "net_worth",
+      "year": "FY2025",
+      "want": 3185.63,
+      "got": 3185.63,
+      "result": "correct"
+    },
+    {
+      "filing": "anjali_rhp",
+      "metric": "net_worth",
+      "year": "FY2024",
+      "want": 1723.31,
+      "got": 1723.31,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 11756.38,
+      "got": 11756.38,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 32581.96,
+      "got": 32581.96,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 24394.14,
+      "got": 24394.14,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 12122.92,
+      "got": 12122.92,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 32893.57,
+      "got": 32893.57,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 24477.47,
+      "got": 24477.47,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 2044.23,
+      "got": 2044.23,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 6535.93,
+      "got": 6535.93,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": 3284.55,
+      "got": 3284.55,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 1573.92,
+      "got": 1573.92,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 5191.53,
+      "got": 5191.53,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 2619.48,
+      "got": 2619.48,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 13485.04,
+      "got": null,
+      "result": "not found"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 13502.22,
+      "got": null,
+      "result": "not found"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 9659.39,
+      "got": null,
+      "result": "not found"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 9347.79,
+      "got": 9347.79,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 2453.46,
+      "got": 2453.46,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": -2738.2,
+      "got": -2738.2,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "net_worth",
+      "year": "FY2026",
+      "want": 9347.79,
+      "got": 9347.79,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "net_worth",
+      "year": "FY2025",
+      "want": 2453.46,
+      "got": 2453.46,
+      "result": "correct"
+    },
+    {
+      "filing": "appl_rhp",
+      "metric": "net_worth",
+      "year": "FY2024",
+      "want": -2738.2,
+      "got": -2738.2,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 15845.48,
+      "got": 15845.48,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 12089.4,
+      "got": 12089.4,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 7718.63,
+      "got": 7718.63,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 16014.69,
+      "got": 16014.69,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 12248.64,
+      "got": 12248.64,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 7800.89,
+      "got": 7800.89,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 3529.89,
+      "got": 3529.89,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 1565.51,
+      "got": 1565.51,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": 1356.18,
+      "got": 1356.18,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 2574.65,
+      "got": 2574.65,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 1137.32,
+      "got": 1137.32,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 1012.48,
+      "got": 1012.48,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 60807.42,
+      "got": 60807.42,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 37693.62,
+      "got": 37693.62,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 26257.7,
+      "got": 26257.7,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 21858.11,
+      "got": 21858.11,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 17059.57,
+      "got": 17059.57,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 10383.64,
+      "got": 10383.64,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "net_worth",
+      "year": "FY2026",
+      "want": 21858.11,
+      "got": 21858.11,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "net_worth",
+      "year": "FY2025",
+      "want": 17059.57,
+      "got": 17059.57,
+      "result": "correct"
+    },
+    {
+      "filing": "socialworth_rhp",
+      "metric": "net_worth",
+      "year": "FY2024",
+      "want": 10383.64,
+      "got": 10383.64,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 6147.69,
+      "got": 6147.69,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 6304.24,
+      "got": 6304.24,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 4877.51,
+      "got": 4877.51,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 6264.65,
+      "got": 6264.65,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 6388.96,
+      "got": 6388.96,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 5044.56,
+      "got": 5044.56,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 402.46,
+      "got": 402.46,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 398.37,
+      "got": 398.37,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": 323.06,
+      "got": 323.06,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 289.29,
+      "got": 289.29,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 297.72,
+      "got": 297.72,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 267.4,
+      "got": 267.4,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 5716.64,
+      "got": 5716.64,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 3424.98,
+      "got": 3424.98,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 3047.28,
+      "got": 3047.28,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 1374.49,
+      "got": 1374.49,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 1085.8,
+      "got": 1085.8,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 789.52,
+      "got": 789.52,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "net_worth",
+      "year": "FY2026",
+      "want": 1374.49,
+      "got": 1374.49,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "net_worth",
+      "year": "FY2025",
+      "want": 1085.8,
+      "got": 1085.8,
+      "result": "correct"
+    },
+    {
+      "filing": "oswal_rhp",
+      "metric": "net_worth",
+      "year": "FY2024",
+      "want": 789.52,
+      "got": 789.52,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 10362.1,
+      "got": 10362.1,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 9983.99,
+      "got": 9983.99,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 8795.85,
+      "got": 8795.85,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 10483.97,
+      "got": 10483.97,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 10082.72,
+      "got": 10082.72,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 8900.88,
+      "got": 8900.88,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 1425.03,
+      "got": 1425.03,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 1393.69,
+      "got": 1393.69,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": 1052.4,
+      "got": 1052.4,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 1015.67,
+      "got": 1015.67,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 1038.07,
+      "got": 1038.07,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 886.2,
+      "got": 886.2,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 12270.04,
+      "got": 12270.04,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 7860.83,
+      "got": 7860.83,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 6424.16,
+      "got": 6424.16,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "net_worth",
+      "year": "FY2026",
+      "want": 5369.08,
+      "got": 5369.08,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "net_worth",
+      "year": "FY2025",
+      "want": 4350.48,
+      "got": 4350.48,
+      "result": "correct"
+    },
+    {
+      "filing": "sillverton_rhp",
+      "metric": "net_worth",
+      "year": "FY2024",
+      "want": 3313.65,
+      "got": 3313.65,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 2465.83,
+      "got": 2465.83,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 1979.32,
+      "got": 1979.32,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 1571.65,
+      "got": 1571.65,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 2653.94,
+      "got": 2653.94,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 2184.53,
+      "got": 2184.53,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 1797.22,
+      "got": 1797.22,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": -136.25,
+      "got": -136.25,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": -521.27,
+      "got": -521.27,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": -891.79,
+      "got": -891.79,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": -94.12,
+      "got": -94.12,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": -521.27,
+      "got": -521.27,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": -891.79,
+      "got": -891.79,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 3905.27,
+      "got": 3905.27,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 3565.11,
+      "got": 3565.11,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 3851.34,
+      "got": 3851.34,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 2753.07,
+      "got": 2753.07,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 2730.49,
+      "got": 2730.49,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 3109.5,
+      "got": 3109.5,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "net_worth",
+      "year": "FY2026",
+      "want": 2724.03,
+      "got": 2724.03,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "net_worth",
+      "year": "FY2025",
+      "want": 2722.71,
+      "got": 2722.71,
+      "result": "correct"
+    },
+    {
+      "filing": "fareye_drhp",
+      "metric": "net_worth",
+      "year": "FY2024",
+      "want": 3104.95,
+      "got": 3104.95,
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 29534.96,
+      "got": null,
+      "result": "not found"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 22746.86,
+      "got": null,
+      "result": "not found"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 17807.8,
+      "got": null,
+      "result": "not found"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": -2259.33,
+      "got": -2259.33,
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": -3217.95,
+      "got": -3217.95,
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": -4246.97,
+      "got": -4246.97,
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": -2259.33,
+      "got": -2259.33,
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": -3217.95,
+      "got": -3217.95,
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": -4246.97,
+      "got": -4246.97,
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 50340.91,
+      "got": 50340.91,
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 46037.19,
+      "got": 46037.19,
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 43948.97,
+      "got": 43948.97,
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 18098.36,
+      "got": 18098.36,
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 20414.09,
+      "got": 20414.09,
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 22862.43,
+      "got": 22862.43,
+      "result": "correct"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "net_worth",
+      "year": "FY2026",
+      "want": 18733.87,
+      "got": null,
+      "result": "not found"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "net_worth",
+      "year": "FY2025",
+      "want": 20146.75,
+      "got": null,
+      "result": "not found"
+    },
+    {
+      "filing": "acko_drhp",
+      "metric": "net_worth",
+      "year": "FY2024",
+      "want": 22981.94,
+      "got": null,
+      "result": "not found"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 1726.41,
+      "got": 1726.41,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 1973.72,
+      "got": 1973.72,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 0.03,
+      "got": 0.03,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 0.01,
+      "got": 0.01,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 661.94,
+      "got": 661.94,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": -25.97,
+      "got": -25.97,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": -0.62,
+      "got": -0.62,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 454.24,
+      "got": 454.24,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": -25.65,
+      "got": -25.65,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": -0.62,
+      "got": -0.62,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 72097.91,
+      "got": 72097.91,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 3075.28,
+      "got": 3075.28,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 0.72,
+      "got": 0.72,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 31718.15,
+      "got": 31718.15,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 1171.23,
+      "got": 1171.23,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 0.38,
+      "got": 0.38,
+      "result": "correct"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "net_worth",
+      "year": "FY2026",
+      "want": 31630.61,
+      "got": null,
+      "result": "not found"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "net_worth",
+      "year": "FY2025",
+      "want": 1171.23,
+      "got": null,
+      "result": "not found"
+    },
+    {
+      "filing": "nlc_drhp",
+      "metric": "net_worth",
+      "year": "FY2024",
+      "want": 0.38,
+      "got": null,
+      "result": "not found"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 44007.33,
+      "got": 44007.33,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 37637.3,
+      "got": 37637.3,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 22961.88,
+      "got": 22961.88,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 44559.69,
+      "got": 44559.69,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 39130.02,
+      "got": 39130.02,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 24646.49,
+      "got": 24646.49,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": -4031.31,
+      "got": -4031.31,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": -12285.93,
+      "got": -12285.93,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": -11595.07,
+      "got": -11595.07,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": -3919.42,
+      "got": -3919.42,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": -12252.5,
+      "got": -12252.5,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": -11409.73,
+      "got": -11409.73,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 53305.76,
+      "got": 53305.76,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 58498.76,
+      "got": 58498.76,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 56419.39,
+      "got": 56419.39,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "total_equity",
+      "year": "FY2026",
+      "want": 20185.93,
+      "got": 20185.93,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "total_equity",
+      "year": "FY2025",
+      "want": 23885.24,
+      "got": 23885.24,
+      "result": "correct"
+    },
+    {
+      "filing": "razorpay_drhp",
+      "metric": "total_equity",
+      "year": "FY2024",
+      "want": 35461.14,
+      "got": 35461.14,
+      "result": "correct"
+    }
+  ]
+}

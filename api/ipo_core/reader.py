@@ -47,7 +47,7 @@ def detect_type(texts: List[str]) -> Optional[str]:
 def detect_company(cover: str) -> Optional[str]:
     """The issuer's name is printed in capitals just above its Corporate Identity Number."""
     cover = re.sub(r"\((?:formerly|previously|earlier|erstwhile)[^)]*\)", "", cover, flags=re.I)
-    lines = [re.sub(r"\s+", " ", ln).strip(" .") for ln in cover.split("\n")]
+    lines = [re.sub(r"(?<=LIMITED)\d{1,2}$", "", re.sub(r"\s+", " ", ln).strip(" .")) for ln in cover.split("\n")]  # a footnote mark
     cin = next((i for i, ln in enumerate(lines) if re.match(r"(corporate identity n|cin\b)", ln, re.I)), None)
     name = re.compile(r"[A-Z0-9][A-Z0-9 &.,'’()/-]*\bLIMITED$")
     order = list(range(cin - 1, -1, -1)) if cin is not None else []
@@ -140,7 +140,7 @@ def read_pdf(data: bytes, progress: Callable[[str, float], None] = lambda stage,
         if i not in covered:
             tables += [{"page": i + 1, "kind": "tx", "rows": _clean(rows)} for rows in extract_text_tables(text)]
     progress("tables", 1.0)
-    return {"company": detect_company(texts[0]) or "", "document_type": detect_type(texts),
+    return {"company": next(filter(None, map(detect_company, texts[:3])), ""), "document_type": detect_type(texts),
             "filing_date": detect_date(texts), "pages": texts, "tables": tables}
 
 

@@ -15,11 +15,11 @@ from .filing_diff import cached_comparison, find_filings
 
 _QUERY_TERMS = [
     ("ebitda", r"ebitda"),
-    ("pbt", r"profit before tax|\bpbt\b"),
+    ("pbt", r"(?:profit|loss(?:es)?) before tax|\bpbt\b"),
     ("net_interest_income", r"net interest income|\bnii\b"),
     ("total_income", r"total income"),
     ("revenue", r"revenue|\bsales\b|turnover|top[- ]?line"),
-    ("pat", r"profit(?! before)|\bpat\b|net income|earnings|bottom[- ]?line"),
+    ("pat", r"profit(?! before)|net loss|loss(?:es)? (?:after|for|in|during|narrow|widen)|loss[- ]making|\bpat\b|net income|earnings|bottom[- ]?line"),
     ("debt", r"debt|borrowings?|leverage"),
     ("net_worth", r"net worth|debt[- ]to[- ]equity"),
     ("total_equity", r"total equity"),
@@ -91,6 +91,10 @@ def compute(query: str, facts: Dict[str, Any], default_concepts: Optional[List[s
     does not report. Returns {"items": [...], "missing": [...], "available": [...]}.
     """
     wanted = concepts_in_query(query) or default_concepts or []
+    note = None
+    if "net_worth" in wanted and "net_worth" not in facts and "total_equity" in facts:
+        note = ("The group's own net worth was not found as a single figure. Give its total equity, call it that, and say so. "
+                "A net worth printed beside a subsidiary's name is not the company's.")
     if "net_worth" not in facts:  # the nearest reported figure, shown under its own name
         wanted = ["total_equity" if c == "net_worth" else c for c in wanted]
     concepts = [c for c in dict.fromkeys(wanted) if c in facts]
@@ -127,7 +131,7 @@ def compute(query: str, facts: Dict[str, Any], default_concepts: Optional[List[s
     # excerpts, where the first column is often a quarter or half year.
     reported = [] if items else [{"metric": CONCEPT_NAMES[c], "period": p, "value": f["value"], "unit": f["unit"], "citations": [_cite(f)]}
                                  for c in concepts for p, f in sorted(facts[c].items())]
-    return {"method": "deterministic_python", "items": items, "missing": missing, "available": available, "reported": reported}
+    return {"method": "deterministic_python", "items": items, "missing": missing, "available": available, "reported": reported, "note": note}
 
 
 def prompt_block(calc: Dict[str, Any]) -> str:
@@ -155,6 +159,8 @@ def prompt_block(calc: Dict[str, Any]) -> str:
     if calc.get("reported"):
         out += "FULL-YEAR FIGURES REPORTED (the only ones to quote for a fiscal year; other columns in the excerpts may be part-years):\n" + "\n".join(
             f"- {r['metric']} {r['period']}: {r['value']:,} {r['unit']} [{r['citations'][0]['source_id']}, Page {r['citations'][0]['page']}]" for r in calc["reported"]) + "\n"
+    if calc.get("note"):
+        out += f"NOTE: {calc['note']}\n"
     if calc.get("missing"):
         out += ("NOT REPORTED IN THIS FILING: " + "; ".join(calc["missing"]) + ". Say so plainly, and do not estimate. "
                 f"Years reported: {', '.join(calc.get('available', [])) or 'none found'}.\n")

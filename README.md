@@ -27,7 +27,8 @@ Run them yourself with [`evals/run.py`](evals/run.py). Full outputs are in [`eva
 | Growth and margin questions computed correctly | 4 of 12 | **12 of 12** |
 | Unreported years answered with an invented "0.00%" | 4 of 4 | **0 of 4** |
 | Headline figures matching a reference set read separately from the raw PDF text | – | **48 of 48** |
-| Headline figures from 11 filings the app had never seen (9 companies) | 130 of 189, 10 wrong | **189 of 189**, 0 wrong |
+| Headline figures from 11 new filings (9 companies) | 130 of 189, 10 wrong | **189 of 189**, 0 wrong |
+| Headline figures from 10 more new filings (10 companies) | 150 of 199, 4 wrong | **187 of 199**, 0 wrong |
 | The same figures, from PDFs read by the upload reader | – | **48 of 48** |
 | Full answers correct, including 5 that should be refused | – | **14 of 14** |
 
@@ -40,7 +41,7 @@ Run them yourself with [`evals/run.py`](evals/run.py). Full outputs are in [`eva
 
 Semantic search alone does as well as the hybrid here, so the added complexity hasn't yet earned its place on this set.
 
-**Read these with care.** The sets are small and were written with known failures in mind. In the unseen-filings row, "before" is the fair test: it is how the released version did on filings it had never met. "Now" is after fixing what that test exposed, so those 11 filings no longer count as unseen.
+**Read these with care.** The sets are small and were written with known failures in mind. In the two rows on new filings, "before" is the fair test: it is how the version live at the time did on filings it had never met. "Now" is after fixing what each test exposed, so those filings no longer count as new. Did the first round of fixes carry over? Yes: on the second set, the version before them got 92 of 199 right and the version after got 150.
 
 ## How it works
 
@@ -151,7 +152,7 @@ Navigate to [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
 ## Tests and benchmarks
 
 ```bash
-python -m unittest discover tests      # 128 tests; needs the vector index
+python -m unittest discover tests      # 141 tests; needs the vector index
 python evals/run.py figures            # seconds, offline
 python evals/run.py unseen --pdfs DIR  # about 1 minute; PDF links are in evals/unseen.json
 python evals/run.py calculations       # about 3 minutes, offline
