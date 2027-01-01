@@ -863,6 +863,29 @@
       color: #991B1B;
     }
 
+    /* Trust panel, citations and filing comparison */
+    .trust { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 16px; margin-bottom: 14px;
+      border: 1px solid var(--border); border-left: 3px solid #15803D; border-radius: var(--radius); background: var(--card-bg); font-size: 13px; }
+    .trust.review { border-left-color: #B45309; }
+    .trust.neutral { border-left-color: var(--text-light); }
+    .trust strong { font-weight: 600; }
+    .trust details { flex-basis: 100%; color: var(--text-muted); }
+    .trust summary { cursor: pointer; }
+    .trust ul { margin: 6px 0 0 18px; }
+    button.citation { border: 0; font-family: inherit; cursor: pointer; }
+    button.citation:hover, button.citation:focus-visible { outline: 1px solid var(--accent); }
+    .source-card.flash { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37, 99, 235, .15); }
+    .pdf-link { font-size: 12px; color: var(--accent); }
+    .cmp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 28px; }
+    .cmp-stat { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+    .cmp-stat b { display: block; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .cmp-stat span { font-size: 12.5px; color: var(--text-muted); }
+    .cmp-h { font-size: 15px; font-weight: 600; margin: 28px 0 4px; }
+    .cmp-note { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+    .cmp-risk { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; font-size: 14px; }
+    .cmp-meta { font-size: 12.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .cmp-table td.num, .cmp-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
     /* Modal / Draft Legal view */
     .modal-overlay {
       display: none;
@@ -974,6 +997,10 @@
       <a class="nav-item" id="nav-history" onclick="switchView('history')">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         Research History
+      </a>
+      <a class="nav-item" id="nav-compare" href="#" onclick="openCompare(); return false;">
+        <svg viewBox="0 0 24 24"><path d="M8 3L4 7l4 4"/><path d="M4 7h16"/><path d="M16 21l4-4-4-4"/><path d="M20 17H4"/></svg>
+        Draft vs Final
       </a>
     </div>
 
@@ -1114,6 +1141,7 @@
         </button>
       </div>
 
+      <div id="trust-panel"></div>
       <div class="answer-card">
         <div class="answer-content" id="answer-content">
           <!-- Markdown answer parsed here -->
@@ -1128,6 +1156,15 @@
       <div class="sources-grid" id="sources-grid">
         <!-- Source cards populated dynamically -->
       </div>
+    </div>
+
+    <!-- DRAFT VS FINAL VIEW -->
+    <div class="view-container" id="view-compare">
+      <div class="view-header">
+        <h1 class="view-title">What changed since the draft</h1>
+        <p class="view-subtitle" id="compare-subtitle"></p>
+      </div>
+      <div id="compare-body"></div>
     </div>
 
     <!-- 3. UPLOAD VIEW -->
@@ -1285,6 +1322,8 @@
         document.getElementById("nav-new-research").classList.add("active");
       } else if (viewName === "upload") {
         document.getElementById("nav-upload").classList.add("active");
+      } else if (viewName === "compare") {
+        document.getElementById("nav-compare").classList.add("active");
       } else if (viewName === "history") {
         document.getElementById("nav-history").classList.add("active");
         renderHistory();
@@ -1299,8 +1338,8 @@
       const nativeSelect = document.getElementById("native-company-select");
 
       const optionsHtml = state.companies.map(c => `
-        <option value="${c.ipo_id}" ${c.ipo_id === state.currentCompanyId ? 'selected' : ''}>
-          ${c.short_name || c.name}
+        <option value="${escapeHtml(c.ipo_id)}" ${c.ipo_id === state.currentCompanyId ? 'selected' : ''}>
+          ${escapeHtml(c.short_name || c.name)}
         </option>
       `).join("");
 
@@ -1393,15 +1432,12 @@
       const examples = company.examples || [];
 
       container.innerHTML = examples.map(ex => `
-        <div class="example-card" onclick="populateAndResearch('${escapeQuotes(ex.text)}')">
-          <div class="example-tag">${ex.category}</div>
-          <div class="example-text">${ex.text}</div>
+        <div class="example-card" role="button" tabindex="0" data-q="${escapeHtml(ex.text)}" onclick="populateAndResearch(this.dataset.q)"
+             onkeydown="if (event.key === 'Enter') populateAndResearch(this.dataset.q)">
+          <div class="example-tag">${escapeHtml(ex.category)}</div>
+          <div class="example-text">${escapeHtml(ex.text)}</div>
         </div>
       `).join("");
-    }
-
-    function escapeQuotes(str) {
-      return str.replace(/'/g, "\\'");
     }
 
     function populateAndResearch(text, companyId) {
@@ -1499,22 +1535,27 @@
         }
       }
 
-      // Render Python-verified calculations (deterministic arithmetic, not the LLM)
-      const calcItems = (data.calculation && data.calculation.items) || [];
+      renderTrust(data.verification);
+
+      // Calculations done in Python, not by the model
+      const calc = data.calculation || {};
+      const calcItems = calc.items || [];
       if (calcItems.length) {
         const rows = calcItems.map(c => `
           <tr>
             <td>${escapeHtml(c.metric)}</td>
-            <td>${escapeHtml(c.from_period)} → ${escapeHtml(c.to_period)}</td>
+            <td>${escapeHtml(c.from_period ? c.from_period + " → " + c.to_period : c.to_period)}</td>
             <td><code>${escapeHtml(c.formula)}</code></td>
-            <td>Page ${[...new Set(c.citations.map(x => x.page))].join(", ")}</td>
+            <td>${[...new Map(c.citations.map(x => [x.source_id, x])).values()].map(x => citeButton(x.source_id, x.page)).join(" ")}</td>
           </tr>`).join("");
-        answerContainer.innerHTML += `
+        answerContainer.insertAdjacentHTML("beforeend", `
           <div class="table-container" style="margin-top:18px;">
-            <div style="font-size:13px; font-weight:600; margin-bottom:6px;">Python-verified calculations</div>
-            <div style="font-size:12px; color:var(--text-light); margin-bottom:8px;">The model only extracted the reported figures; growth rates were computed in Python.</div>
+            <div style="font-size:13px; font-weight:600; margin-bottom:6px;">Calculations</div>
+            <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">${calc.method === "llm_extracted"
+              ? "The model picked these figures out of the excerpts; the arithmetic was done in Python."
+              : "Figures read from the filing's tables and calculated in Python. No AI model involved."}</div>
             <table class="data-table"><thead><tr><th>Metric</th><th>Period</th><th>Calculation</th><th>Source</th></tr></thead><tbody>${rows}</tbody></table>
-          </div>`;
+          </div>`);
       }
 
       // Render sources
@@ -1526,19 +1567,106 @@
         sourcesGrid.innerHTML = `<div style="grid-column: 1/-1; color: var(--text-light); font-size: 13px;">No direct source excerpts returned for this scope.</div>`;
       } else {
         sourcesGrid.innerHTML = sources.map((s, idx) => `
-          <div class="source-card" onclick="this.classList.toggle('expanded')">
+          <div class="source-card" data-sid="${escapeHtml(s.source_id)}" onclick="this.classList.toggle('expanded')">
             <div class="source-card-top">
-              <span class="source-title">${s.document_type || 'Filing'} · Page ${s.page || 'N/A'}</span>
-              <span class="source-type-pill">${s.content_type || 'text'}</span>
+              <span class="source-title">${escapeHtml(s.document_type || 'Filing')} · Page ${escapeHtml(s.page ?? 'N/A')}</span>
+              <span class="source-type-pill">${escapeHtml(s.content_type || 'text')}</span>
             </div>
             <div class="source-section" title="${escapeHtml(s.section_path || s.section || '')}">${escapeHtml(s.section_path || s.section || 'General Section')}</div>
-            <div class="source-id-label">${s.source_id || 'ID'}</div>
+            <div class="source-id-label">${escapeHtml(s.source_id || 'ID')}</div>
             <div class="source-excerpt">${escapeHtml(s.text || '')}</div>
+            ${pdfLink(data.ipo_id, s.document_type, s.page)}
           </div>
         `).join("");
       }
 
       switchView("results");
+    }
+
+    // --------------------------------------------------
+    // Trust panel & citations
+    // --------------------------------------------------
+    function citeButton(id, page) {
+      return `<button type="button" class="citation" data-sid="${escapeHtml(id)}" title="Show the evidence (${escapeHtml(id)})" onclick="showSource(this.dataset.sid)">Page ${escapeHtml(page)}</button>`;
+    }
+
+    function showSource(sid) {
+      const card = [...document.querySelectorAll(".source-card")].find(c => c.dataset.sid === sid);
+      if (!card) return;
+      card.classList.add("expanded", "flash");
+      card.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      setTimeout(() => card.classList.remove("flash"), 2000);
+    }
+
+    function pdfLink(ipoId, docType, page) {
+      const comp = state.companies.find(c => c.ipo_id === (ipoId || state.currentCompanyId));
+      if (!comp || !(comp.pdfs || []).includes(docType) || !page) return "";
+      const url = `/api/pdf/${encodeURIComponent(comp.ipo_id)}/${encodeURIComponent(docType)}#page=${encodeURIComponent(page)}`;
+      return `<a class="pdf-link" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open ${escapeHtml(docType)} at page ${escapeHtml(page)}</a>`;
+    }
+
+    function renderTrust(v) {
+      const box = document.getElementById("trust-panel");
+      if (!v || v.status === "not_applicable") { box.innerHTML = ""; return; }
+      const head = { verified: "Checked against the filing", needs_review: "Check before you rely on this", uncited: "No citations given" }[v.status];
+      const n = (a, b, word) => b ? `<span>${a} of ${b} ${word} confirmed</span>` : "";
+      const issues = v.issues.length
+        ? `<details open><summary>${v.issues.length} ${v.issues.length === 1 ? "item" : "items"} to check</summary><ul>${v.issues.map(i => `<li>${escapeHtml(i.detail)}</li>`).join("")}</ul></details>` : "";
+      box.innerHTML = `<div class="trust ${v.status === "verified" ? "" : v.status === "needs_review" ? "review" : "neutral"}">
+        <strong>${head}</strong>${n(v.numbers_verified, v.numbers_total, "figures")}${n(v.citations_valid, v.citations_total, "citations")}
+        <details><summary>What this check covers</summary>Rules, not an AI model, confirm that each figure appears in the source cited beside it and that each citation points to a real page. They don't judge whether the wording around a figure is right.</details>${issues}</div>`;
+    }
+
+    // --------------------------------------------------
+    // Draft vs final comparison
+    // --------------------------------------------------
+    async function openCompare() {
+      const comp = state.companies.find(c => c.ipo_id === state.currentCompanyId);
+      const sub = document.getElementById("compare-subtitle");
+      const body = document.getElementById("compare-body");
+      switchView("compare");
+      sub.textContent = comp ? comp.name : "";
+      body.innerHTML = `<p class="cmp-note">Comparing filings…</p>`;
+      try {
+        const res = await fetch(`/api/compare/${encodeURIComponent(state.currentCompanyId)}`);
+        const c = await res.json();
+        if (!res.ok) { body.innerHTML = `<p class="cmp-note">${escapeHtml(c.detail)}</p>`; return; }
+        sub.textContent = `${c.company}: draft of ${c.drhp.filing_date} vs final of ${c.rhp.filing_date}`;
+        renderCompare(c, body);
+      } catch (e) {
+        body.innerHTML = `<p class="cmp-note">The comparison could not be loaded: ${escapeHtml(e.message)}</p>`;
+      }
+    }
+
+    function renderCompare(c, body) {
+      const r = c.risk_factors;
+      const num = (f) => f ? f.value.toLocaleString("en-IN") : "–";
+      const fresh = c.figures.filter(f => f.kind === "new_year");
+      const changed = c.figures.filter(f => f.kind === "changed");
+      const same = c.figures.filter(f => f.kind === "unchanged").length;
+      const risk = (x, doc, other, verb) => `<div class="cmp-risk">
+        <div class="cmp-meta">${doc} risk #${x.number}, page ${x.page}${x.related ? ` · ${verb} ${other} risk #${x.closest.number} (page ${x.closest.page})` : ""} ${pdfLink(c.ipo_id, doc, x.page)}</div>
+        ${escapeHtml(x.heading)}</div>`;
+      const unit = (fresh[0] || changed[0] || { rhp: { unit: "" } }).rhp.unit;
+      body.innerHTML = `
+        <div class="cmp-stats">
+          <div class="cmp-stat"><b>${r.drhp_count} → ${r.rhp_count}</b><span>risk factors</span></div>
+          <div class="cmp-stat"><b>${r.added.length}</b><span>new or split out</span></div>
+          <div class="cmp-stat"><b>${r.moved.length}</b><span>moved 10+ places</span></div>
+          <div class="cmp-stat"><b>${changed.length}</b><span>restated figures (${same} unchanged)</span></div>
+        </div>
+        <h2 class="cmp-h">Risk factors added to the final</h2>
+        <p class="cmp-note">Companies list risks roughly in order of importance, so a new risk near the top matters most.</p>
+        ${r.added.map(x => risk(x, "RHP", "DRHP", "split out of")).join("")}
+        ${r.dropped.length ? `<h2 class="cmp-h">No longer listed separately</h2>${r.dropped.map(x => risk(x, "DRHP", "RHP", "merged into")).join("")}` : ""}
+        ${fresh.length ? `<h2 class="cmp-h">Newly reported year</h2><p class="cmp-note">Amounts in ${escapeHtml(unit)}.</p>
+          <div class="table-container"><table class="data-table cmp-table"><thead><tr><th>Metric</th><th>Year</th><th class="num">Prior year</th><th class="num">New</th><th class="num">Change</th><th>Page</th></tr></thead><tbody>
+          ${fresh.map(f => `<tr><td>${escapeHtml(f.metric)}</td><td>${f.period}</td><td class="num">${num(f.prior)}</td><td class="num">${num(f.rhp)}</td><td class="num">${f.yoy_pct == null ? "–" : (f.yoy_pct > 0 ? "+" : "") + f.yoy_pct.toFixed(2) + "%"}</td><td>${pdfLink(c.ipo_id, "RHP", f.rhp.page) || f.rhp.page}</td></tr>`).join("")}</tbody></table></div>` : ""}
+        ${changed.length ? `<h2 class="cmp-h">Restated figures</h2><div class="table-container"><table class="data-table cmp-table"><thead><tr><th>Metric</th><th>Year</th><th class="num">Draft</th><th class="num">Final</th></tr></thead><tbody>
+          ${changed.map(f => `<tr><td>${escapeHtml(f.metric)}</td><td>${f.period}</td><td class="num">${num(f.drhp)}</td><td class="num">${num(f.rhp)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+        ${r.moved.length ? `<h2 class="cmp-h">Biggest moves in the risk order</h2><div class="table-container"><table class="data-table cmp-table"><thead><tr><th class="num">Draft</th><th class="num">Final</th><th>Risk</th></tr></thead><tbody>
+          ${r.moved.map(m => `<tr><td class="num">#${m.from}</td><td class="num">#${m.to}</td><td>${escapeHtml(m.heading)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+        <p class="cmp-note" style="margin-top:20px;">${escapeHtml(c.method)}</p>`;
     }
 
     // Markdown Formatter (Headers, Lists, Citations, Clean Tables, Math)
@@ -1586,10 +1714,10 @@
 
       // Enhanced Source Citations: [source_id, Page N] or [Source: Page N, source_id]
       html = html.replace(/\[(?:Source:\s*)?([a-zA-Z0-9_\-]+),\s*(?:Page\s*)?(\d+)\]/gi, (match, id, page) => {
-        return `<span class="citation"><span class="citation-prefix">Source:</span> Page ${page} <span class="citation-id">(${id})</span></span>`;
+        return citeButton(id, page);
       });
       html = html.replace(/\[(?:Source:\s*)?Page\s*(\d+)[,\s]+([a-zA-Z0-9_\-]+)\]/gi, (match, page, id) => {
-        return `<span class="citation"><span class="citation-prefix">Source:</span> Page ${page} <span class="citation-id">(${id})</span></span>`;
+        return citeButton(id, page);
       });
 
       // Headers (convert ### to clean, subtle styled headers)
@@ -1655,7 +1783,7 @@
 
     function escapeHtml(text) {
       const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-      return text.replace(/[&<>"']/g, m => map[m]);
+      return String(text ?? '').replace(/[&<>"']/g, m => map[m]);
     }
 
     // --------------------------------------------------
@@ -1721,10 +1849,10 @@
         if (res.ok) {
           statusBox.className = "upload-status success";
           statusBox.innerHTML = `
-            <strong>Success!</strong> ${result.message}<br>
+            <strong>Indexed.</strong> ${escapeHtml(result.message)}<br>
             <span style="font-size:12px;">Total searchable chunks in knowledge base: ${result.total_indexed_documents}</span><br>
-            <a href="#" onclick="selectUploadedCompany('${result.ipo_id}'); return false;" style="color:#166534; font-weight:600; text-decoration:underline; margin-top:6px; display:inline-block;">
-              Start researching ${result.company} →
+            <a href="#" data-c="${escapeHtml(result.ipo_id)}" onclick="selectUploadedCompany(this.dataset.c); return false;" style="color:#166534; font-weight:600; text-decoration:underline; margin-top:6px; display:inline-block;">
+              Start researching ${escapeHtml(result.company)} →
             </a>
           `;
           // Refresh company dropdown
@@ -1760,12 +1888,12 @@
       }
 
       container.innerHTML = state.history.map(item => `
-        <div class="card" style="margin-bottom:12px; cursor:pointer;" onclick="populateAndResearch('${escapeQuotes(item.query)}', '${item.company}')">
+        <div class="card" style="margin-bottom:12px; cursor:pointer;" data-q="${escapeHtml(item.query)}" data-c="${escapeHtml(item.company)}" onclick="populateAndResearch(this.dataset.q, this.dataset.c)">
           <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
             <strong style="font-size:14px;">${escapeHtml(item.query)}</strong>
-            <span class="route-badge">${item.route}</span>
+            <span class="route-badge">${escapeHtml(item.route)}</span>
           </div>
-          <div style="font-size:12px; color:var(--text-light);">${item.timestamp} · Target: ${item.company}</div>
+          <div style="font-size:12px; color:var(--text-light);">${item.timestamp} · Target: ${escapeHtml(item.company)}</div>
           <div style="font-size:13px; color:var(--text-muted); margin-top:8px;">${escapeHtml(item.answerPreview)}</div>
         </div>
       `).join("");
