@@ -25,7 +25,7 @@ Run them yourself with [`evals/run.py`](evals/run.py). Full outputs are in [`eva
 |---|---|---|
 | Growth and margin questions computed correctly | 4 of 12 | **12 of 12** |
 | Unreported years answered with an invented "0.00%" | 4 of 4 | **0 of 4** |
-| Headline figures matching a hand-read reference set | – | **42 of 42** |
+| Headline figures matching a reference set read separately from the raw PDF text | – | **42 of 42** |
 | Full answers correct, including 5 that should be refused | – | **14 of 14** |
 
 | Search method (16 questions, right page found) | Top 5 | Top 10 |
@@ -147,7 +147,7 @@ Navigate to [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
 ## Tests and benchmarks
 
 ```bash
-python -m unittest discover tests      # 91 tests; needs the vector index
+python -m unittest discover tests      # 92 tests; needs the vector index
 python evals/run.py figures            # seconds, offline
 python evals/run.py calculations       # about 3 minutes, offline
 python evals/run.py retrieval          # about 2 minutes, offline

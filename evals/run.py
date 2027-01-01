@@ -1,7 +1,7 @@
 """
 Benchmarks. Every number quoted in the README comes from this file.
 
-  python evals/run.py figures        table reader vs hand-read figures           (seconds, offline)
+  python evals/run.py figures        table reader vs reference figures           (seconds, offline)
   python evals/run.py calculations   growth and margin questions                 (~2 min, offline)
   python evals/run.py retrieval      hit rate and MRR for four search methods    (~3 min, offline)
   python evals/run.py answers        full questions through a running server     (uses Groq quota)

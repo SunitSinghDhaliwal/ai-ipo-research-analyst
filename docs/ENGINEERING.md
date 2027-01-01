@@ -44,7 +44,7 @@ It proves a figure appears in the source cited beside it, allowing for rounding 
 ## Known limits
 
 - A full summary makes five model calls and took about 100 seconds locally on Groq's free tier. Single questions took 9 to 20 seconds.
-- The benchmark is small, and its questions were written by the developer with these failures in mind. Treat it as a regression suite, not proof of accuracy on new filings.
+- The benchmark is small, and its questions were written alongside the fixes, with these failures in mind. Treat it as a regression suite, not proof of accuracy on new filings.
 - It covers three companies, all reporting in ₹ million. Other units are handled in code and unit tests, but not yet on a full filing.
 - Risk factors must be numbered 1, 2, 3 under "SECTION II – RISK FACTORS", which is standard but not guaranteed.
 - There is no login or rate limit. Add both before exposing the upload endpoint.
