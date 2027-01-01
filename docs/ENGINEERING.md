@@ -82,7 +82,20 @@ So about 75% is the fair figure for a filing the app has never met, and most mis
 - **An invented net loss.** Asked for Acko's "net loss", the model subtracted cash taxes from the loss before tax. The app flagged it, but "net loss" wasn't recognised as a question about profit after tax, so the right figure wasn't supplied. Now it is.
 - **Row references in labels.** "Net Worth (D=A+B+C)" and "Total Assets (A+B)" weren't recognised, which caused most of the gaps.
 
-The 12 figures still missing come from three filings with unusual tables. I left them blank rather than write a rule for one filing.
+The 12 figures still missing came from three filings with unusual tables. A third round filled them with rules that apply to any filing: read the rows from the page text when the table finder returns only a heading, skip only the pro forma columns when reported ones sit beside them, and accept an unnamed "Total (C = A+B)" when the sum checks out. That gives 199 of 199 with none wrong, but these filings were used to write the rules, so it says nothing about how the next new filing will do.
+
+## Checking meaning as well as numbers
+
+Every number in an answer could be in the filing and the answer could still be wrong. Live questions showed four ways:
+
+| What went wrong | What happens now |
+|---|---|
+| One total for a party's cases printed beside each kind of case | Python writes the litigation table, one row per party. The model only explains the cases |
+| "Zero tax cases", under a table listing three | A sentence that denies cases the table lists is flagged |
+| A real figure given under the wrong name (another company's net worth, a quarter's profit) | Checked against the full-year figures read from the tables |
+| Any of the above reaching the reader | The model gets one more try with the problems listed. The better answer is kept, and its warning stays if it still fails |
+
+The retry only runs when the first answer came back within 25 seconds and doesn't wait for quota, so on a busy day the first answer is shown with its warning.
 
 ## What verification does and doesn't prove
 
@@ -94,7 +107,8 @@ It proves a figure appears in the source cited beside it, allowing for rounding 
 - The benchmark is small, and its questions were written alongside the fixes, with these failures in mind. Treat it as a regression suite, not proof of accuracy on new filings.
 - It has been tested on filings from 22 companies. One reports in ₹ lakh and the rest in ₹ million. Other units are handled in code and unit tests, but not yet on a full filing.
 - Companies with discontinued operations, such as Navi, get no headline profit, because the filing prints no single figure.
-- Some litigation tables split a row across cells. Those rows are marked unreadable, and the model works from the page text.
+- A litigation row whose values can't be tied to columns is marked as unreadable, with a link to the page. None of the 21 test filings has one now.
+- The contradiction check covers criminal, tax and regulatory cases, in sentences that say there are none. It won't catch a wrong description of what a case is about.
 - Risk factors must be numbered 1, 2, 3 under "SECTION II – RISK FACTORS", which is standard but not guaranteed.
 - The hourly question limit lives in each server instance's memory. It slows misuse but doesn't fully stop it.
 - `POST /api/upload` in the full version has no login. Keep it private.

@@ -48,6 +48,18 @@ def load_facts(processed_dir: Optional[Path], ipo_id: str, scope: str = "latest"
     return {c: {p: {**f, "document_type": doc} for p, f in per.items() if is_full_year(p)} for c, per in facts.items()}
 
 
+def reported_values(processed_dir: Optional[Path], ipo_id: str, scope: str = "latest") -> Dict[str, List[float]]:
+    """{concept: every value reported, full and part years, in both filings when two are compared}, for the answer checker."""
+    out: Dict[str, List[float]] = {}
+    for s in ("DRHP", "RHP") if scope == "comparative" else (scope,):
+        for concept, periods in load_facts(processed_dir, ipo_id, s).items():
+            out.setdefault(concept, []).extend(abs(f["value"]) for f in periods.values())
+        for f in part_year_figures(processed_dir, ipo_id, s):
+            concept = next(c for c, name in CONCEPT_NAMES.items() if name == f["metric"])
+            out.setdefault(concept, []).append(abs(f["value"]))
+    return out
+
+
 def part_year_figures(processed_dir: Optional[Path], ipo_id: str, scope: str = "latest") -> List[Dict[str, Any]]:
     """Quarter and half-year figures, so an answer that presents one as a full year can be caught."""
     filings = find_filings(processed_dir, ipo_id)
@@ -127,10 +139,10 @@ def compute(query: str, facts: Dict[str, Any], default_concepts: Optional[List[s
                     items.append({"kind": "margin", "metric": f"{CONCEPT_NAMES[c]} as % of revenue from operations", "to_period": p, "from_period": None,
                                   "unit": n["unit"], "change_pct": round(v, 2), "from_value": d["value"], "to_value": n["value"],
                                   "formula": f"{n['value']:,} ÷ {d['value']:,} = {v:.2f}%", "citations": [_cite(n), _cite(d)]})
-    # With nothing to calculate, hand over the full-year figures. Otherwise the model picks one from the
-    # excerpts, where the first column is often a quarter or half year.
-    reported = [] if items else [{"metric": CONCEPT_NAMES[c], "period": p, "value": f["value"], "unit": f["unit"], "citations": [_cite(f)]}
-                                 for c in concepts for p, f in sorted(facts[c].items())]
+    # Always hand over the full-year figures. Otherwise the model picks one from the excerpts,
+    # where the first column is often a quarter or half year.
+    reported = [{"metric": CONCEPT_NAMES[c], "period": p, "value": f["value"], "unit": f["unit"], "citations": [_cite(f)]}
+                                 for c in concepts for p, f in sorted(facts[c].items()) if not items or p in asked]
     return {"method": "deterministic_python", "items": items, "missing": missing, "available": available, "reported": reported, "note": note}
 
 

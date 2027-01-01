@@ -90,6 +90,51 @@ class TestOwnFilings(unittest.TestCase):
         r, _ = self.ask(query="What was the revenue growth?", filings=[self.final], text="Up 15.02% [a_rhp_p1_t1, Page 1].")
         self.assertNotIn("cut short", r.json()["answer"])
 
+    def replies(self, *answers):
+        """Runs one question with these model replies in turn. Returns the response and every request made."""
+        calls, left = [], list(answers)
+
+        def create(**kw):
+            calls.append(kw)
+            reply = left.pop(0)
+            if isinstance(reply, Exception):
+                raise reply
+            return mock.Mock(choices=[mock.Mock(finish_reason="stop", message=mock.Mock(content=reply))])
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "test"}), mock.patch("groq.Groq") as groq:
+            groq.return_value.chat.completions.create.side_effect = create
+            return send("/api/own/research", query="What was the revenue growth?", filings=[self.final]).json(), calls
+
+    def test_litigation_counts_come_from_the_filing_not_the_model(self):
+        r, sent = self.ask(query="What litigation is currently disclosed?", filings=[self.final], text="The tax cases concern input credit.")
+        answer = r.json()["answer"]
+        self.assertTrue(answer.startswith("| Party | Open cases |"), answer[:200])
+        self.assertTrue(answer.endswith("The tax cases concern input credit."))
+        self.assertNotIn("Litigation summary, read from the table", sent["messages"][1]["content"])
+        self.assertIn(answer.split("\n")[2], sent["messages"][1]["content"])  # the model sees the same rows as the reader
+
+    def test_a_failed_check_gets_one_corrected_retry(self):
+        good = "Revenue rose 15.02% [hdb_financial_services_rhp_p78_st1, Page 78]."
+        bad = "Revenue rose 77.77% [hdb_financial_services_rhp_p78_st1, Page 78]."
+        d, calls = self.replies(bad, good)
+        self.assertIn("15.02%", d["answer"])
+        self.assertEqual((len(calls), d["verification"]["issues"]), (2, []))
+        self.assertIn("77.77", calls[1]["messages"][-1]["content"])
+        self.assertEqual(len(self.replies(good)[1]), 1)  # nothing wrong, no second call
+
+    def test_a_retry_that_is_no_better_keeps_the_first_answer_and_its_warning(self):
+        bad = "Revenue rose 77.77% [hdb_financial_services_rhp_p78_st1, Page 78]."
+        for second in (bad.replace("77.77", "66.66"), RuntimeError("boom")):
+            d, _ = self.replies(bad, second)
+            self.assertIn("77.77%", d["answer"])
+            self.assertTrue(d["verification"]["issues"])
+
+    def test_naming_both_filings_compares_them_whatever_the_scope(self):
+        r, sent = self.ask(query="What changed between the DRHP and RHP?", document_target="latest", filings=[self.draft, self.final])
+        self.assertEqual(r.json()["document_target"], "comparative")
+        self.assertTrue("RULE-BASED DRHP vs RHP COMPARISON" in sent["messages"][1]["content"])
+        r, _ = self.ask(query="What was the revenue growth in the RHP?", document_target="latest", filings=[self.draft, self.final])
+        self.assertEqual(r.json()["document_target"], "latest")
+
     def test_missing_filing_is_refused_without_ai(self):
         r, sent = self.ask(query="What changed?", document_target="comparative", filings=[self.final])
         self.assertIn("no DRHP", r.json()["answer"])

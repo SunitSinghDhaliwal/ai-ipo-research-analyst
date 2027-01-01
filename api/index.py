@@ -2,8 +2,9 @@ import os
 import sys
 import json
 import re
+import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from dotenv import load_dotenv
 
 # Project root path resolution
@@ -21,7 +22,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from ipo_core.facts import compute, concepts_in_query, fact_sources, load_facts, part_year_figures, prompt_block
+from ipo_core.facts import compute, concepts_in_query, fact_sources, load_facts, part_year_figures, prompt_block, reported_values
 from ipo_core.litigation import HEADER as LITIGATION_HEADER, find_summary
 from ipo_core.filing_diff import cached_comparison, comparison_calculation, comparison_prompt
 from ipo_core.verify import verify_answer
@@ -349,6 +350,7 @@ _REQUIRED_SECTIONS = [
      re.compile(r"OBJECTS OF THE (?:OFFER|ISSUE)"), 120),  # only as a page heading
 ]
 SECTION_CHUNKS = 8
+RETRY_WITHIN_SECONDS = 25
 
 
 def required_section_chunks(query: str, ipo_id: str, scope: str, source: Corpus) -> List[Dict[str, Any]]:
@@ -369,10 +371,14 @@ def required_section_chunks(query: str, ipo_id: str, scope: str, source: Corpus)
             if marker is LITIGATION_HEADER:
                 summary = find_summary([t for t in _partition(source.tables, ipo_id, scope) if t["page"] in (page, page + 1)])
                 if summary:  # counts already tied to their columns, in place of the run-together text
-                    table = {**summary["table"], "chunk_id": summary["table"].get("table_id") or summary["table"].get("chunk_id"),
-                             "section_path": "Summary of outstanding litigation", "text": "Litigation summary, read from the table by column:\n" + summary["text"]}
+                    read = [{**p["table"], "chunk_id": p["table"].get("table_id") or p["table"].get("chunk_id"),
+                             "section_path": "Summary of outstanding litigation", "text": "Litigation summary, read from the table by column:\n" + p["text"]}
+                            for p in summary["parts"]]
+                    for part in read:
+                        part["shown_to_reader"] = True
+                    read[0]["answer_table"] = summary["markdown"]
                     rest = by_page[page][first:] if "not readable" in summary["text"] else []
-                    return ([table] + rest + by_page.get(page + 1, [])[:2])[:SECTION_CHUNKS]
+                    return (read + rest + by_page.get(page + 1, [])[:2])[:SECTION_CHUNKS]
             return (by_page[page][first:] + by_page.get(page + 1, []))[:SECTION_CHUNKS]
     return []
 
@@ -566,10 +572,16 @@ async def research(req: ResearchRequest, request: Request):
     return await run_in_threadpool(answer_question, query, ipo_id, target, bundled_corpus())
 
 
+# "What changed between the DRHP and RHP?" needs both filings, whatever scope is selected
+_NAMES_BOTH = re.compile(r"(?=.*(?:\bdrhp\b|\bdraft\b))(?=.*(?:\brhp\b|\bfinal\b))", re.I | re.S)
+
+
 def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> ResearchResponse:
     """One grounded answer from the bundled filings or from a visitor's own."""
     company_name = source.names.get(ipo_id, ipo_id)
     filed = source.filed(ipo_id)
+    if target == "latest" and {"DRHP", "RHP"} <= filed and _NAMES_BOTH.search(query):
+        target = "comparative"
     needed = {"comparative": {"DRHP", "RHP"}, "rhp": {"RHP"}, "drhp": {"DRHP"}}.get(target, set())
     if needed - filed:
         missing = " and ".join(sorted(needed - filed))
@@ -624,6 +636,8 @@ def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> Res
             "content_type": content_type,
             "text": text  # the UI collapses long excerpts; verification needs what the model saw
         })
+        if c.get("shown_to_reader"):
+            continue  # Python writes this table into the answer, so the model gets that same table below
         context_text += f"\n--- [Source: {sid}, Page: {page}, Type: {doc_type}, Content: {content_type}] ---\n{text}\n"
 
     calculation = None
@@ -665,7 +679,8 @@ def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> Res
             "4. COMPLETE ANALYSIS: Always generate full, completed conclusions and bullet points without cutting off or truncating mid-sentence.\n"
             "5. ZERO HALLUCINATION: If evidence is insufficient, state: 'Insufficient evidence in the provided prospectus context to answer this question.'\n"
             "6. ABSENCE: Say that something does not exist (for example, no litigation) only if an excerpt states it. "
-            "Otherwise say the excerpts don't show it. For litigation, report every count that isn't nil, for each party, exactly as listed."
+            "Otherwise say the excerpts don't show it. For litigation, give counts and amounts exactly as listed, and say whether the cases are by or against the party. "
+            "An amount given for a party is the total for all its cases, so never put it beside a single case or kind of case."
         )
 
         if target == "comparative":
@@ -720,43 +735,66 @@ def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> Res
             "Provide a clear, analytical answer with page citations."
         )
 
-        completion = None
-        last_err = None
-        used_model = unique_models[0]
+        tables_shown = [(c.get("document_type"), c["answer_table"]) for c in candidate_chunks if c.get("answer_table")]
+        if tables_shown:
+            system_prompt += (
+                "\n10. LITIGATION TABLE: The reader already sees, above your answer, the filing's table of how many cases each party has and the amounts. "
+                "It is under LITIGATION TABLE below and is the authority on which cases exist: never say or suggest otherwise, and remember 'By' means filed by that party. "
+                "Do not write a table. If the question asks for one count, state it from the table. Otherwise don't repeat the counts. In two to five short bullet points, explain what the excerpts say these cases are about, with citations. "
+                "If the excerpts don't describe the cases, say only that the details are in the filing's litigation section."
+            )
+            user_content += ("\n\nLITIGATION TABLE (already shown to the reader, so explain the cases in bullet points and don't write it out again):\n"
+                             + "\n\n".join(f"{doc}\n{table}" for doc, table in tables_shown))
 
-        for m_name in unique_models:
-            try:
-                completion = client.chat.completions.create(
-                    model=m_name,
-                    messages=[
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": user_content}
-                    ],
-                    temperature=0.1,
-                    max_tokens=int(os.getenv("GROQ_MAX_TOKENS", "4096"))
-                )
-                used_model = m_name
-                break
-            except Exception as model_err:
-                last_err = model_err
-                err_str = str(model_err).lower()
-                # Model missing, or over Groq's free limit per minute, per day or per request: try the next one
-                if ("model_not_found" in err_str or "does not exist" in err_str or "404" in err_str
-                        or "429" in err_str or "rate limit" in err_str or "rate_limit" in err_str
-                        or "413" in err_str or "too large" in err_str):
-                    continue
-                else:
-                    raise model_err
-
-        if completion is None and last_err is not None:
+        def ask(messages: List[Dict[str, str]], brief: bool) -> Tuple[str, bool, str]:
+            """(answer, whether it was cut short, model used), from the first model with quota left."""
+            last_err = None
+            for m_name in unique_models:
+                # Reasoning counts towards the length limit, and on long answers it can use all of it
+                options = {"extra_body": {"reasoning_effort": "low"}} if brief and "gpt-oss" in m_name else {}
+                try:
+                    completion = client.chat.completions.create(
+                        model=m_name, messages=messages, temperature=0.1, max_tokens=int(os.getenv("GROQ_MAX_TOKENS", "4096")), **options)
+                except Exception as model_err:
+                    last_err = model_err
+                    # Model missing, or over Groq's free limit per minute, per day or per request: try the next one
+                    if any(k in str(model_err).lower() for k in ("model_not_found", "does not exist", "404", "429", "rate limit", "rate_limit", "413", "too large")):
+                        continue
+                    raise
+                text = re.sub(r"<think>.*?</think>", "", completion.choices[0].message.content or "", flags=re.DOTALL).strip()
+                last = (text.splitlines() or [""])[-1]
+                open_citation = max(last.rfind("["), last.rfind("【")) > max(last.rfind("]"), last.rfind("】"))
+                return text, completion.choices[0].finish_reason == "length" or open_citation or not text, m_name
             raise last_err
 
-        msg = completion.choices[0].message
-        answer = re.sub(r"<think>.*?</think>", "", msg.content or "", flags=re.DOTALL).strip() \
-            or "No answer generated. Please try again."
-        last = answer.splitlines()[-1]
-        open_citation = max(last.rfind("["), last.rfind("【")) > max(last.rfind("]"), last.rfind("】"))
-        if completion.choices[0].finish_reason == "length" or open_citation:
+        def finish(text: str) -> Tuple[str, Dict[str, Any]]:
+            for doc, table in reversed(tables_shown):
+                text = (f"**{doc}**\n\n" if len(tables_shown) > 1 else "") + f"{table}\n\n{text}"
+            return text, verify_answer(text, sources, calculation, part_year_figures(source.processed_dir, ipo_id, target),
+                                       reported_values(source.processed_dir, ipo_id, target))
+
+        started = time.time()
+        messages = [{"role": "system", "content": system_prompt}, {"role": "user", "content": user_content}]
+        draft, cut, used_model = ask(messages, brief=route == "summary")
+        answer, verification = finish(draft)
+        wrong = [i["detail"] for i in verification["issues"]]
+        if (cut or wrong) and time.time() - started < RETRY_WITHIN_SECONDS:
+            # One more try, told exactly what the rule-based check found. The better of the two is kept.
+            note = ("Your answer was cut short. Write a shorter one that is complete." if cut else
+                    "A rule-based check of your answer against the filing found these problems:\n- " + "\n- ".join(wrong[:8])
+                    + "\nWrite the complete answer again with them corrected. Don't mention the check. Use the FULL-YEAR FIGURES and "
+                      "VERIFIED CALCULATIONS where given, and leave out any figure you can't support.")
+            client.max_retries = 0  # an extra try isn't worth waiting for quota
+            try:
+                again, cut_again, model_again = ask(messages + ([] if cut else [{"role": "assistant", "content": draft}]) + [{"role": "user", "content": note}], brief=True)
+                answer_again, verification_again = finish(again)
+                if (cut_again, len(verification_again["issues"])) < (cut, len(wrong)):
+                    answer, verification, cut, used_model = answer_again, verification_again, cut_again, model_again
+            except Exception as retry_err:
+                print(f"Retry failed, keeping the first answer: {retry_err}")
+        if not draft and cut:
+            answer = answer or "No answer generated. Please try again."
+        if cut:
             answer += "\n\n**This answer was cut short.** Try again, or ask about one part of it."
 
         return ResearchResponse(
@@ -767,7 +805,7 @@ def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> Res
             answer=answer,
             sources=sources,
             calculation=calculation,
-            verification=verify_answer(answer, sources, calculation, part_year_figures(source.processed_dir, ipo_id, target)),
+            verification=verification,
             route_confidence=0.95,
             route_reasoning=f"Handled via {route} pipeline on {company_name} (Model: {used_model})."
         )
@@ -776,6 +814,9 @@ def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> Res
         print(f"Answer failed: {e}")
         busy = any(k in str(e).lower() for k in ("429", "rate limit", "rate_limit", "413", "too large"))
         answer = answer_without_model(calculation, sources, busy)
+        for c in candidate_chunks:
+            if c.get("answer_table"):
+                answer += f"\n\nThis table was read from the filing without AI:\n\n{c['answer_table']}"
         return ResearchResponse(
             query=query,
             ipo_id=ipo_id,
@@ -784,7 +825,8 @@ def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> Res
             answer=answer,
             sources=sources,
             calculation=calculation,
-            verification=verify_answer(answer, sources, calculation, part_year_figures(source.processed_dir, ipo_id, target)),
+            verification=verify_answer(answer, sources, calculation, part_year_figures(source.processed_dir, ipo_id, target),
+                                       reported_values(source.processed_dir, ipo_id, target)),
             error="model_busy" if busy else "model_error"
         )
 

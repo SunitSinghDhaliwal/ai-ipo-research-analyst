@@ -64,6 +64,34 @@ def _read(lines: List[str]) -> Optional[List[List[str]]]:
     return [["Particulars"] + periods] + rows
 
 
+_UNIT_LINE = re.compile(r"(?:₹|rs\.?|inr)?\s*(?:in\s+)?(?:₹\s*)?(?:million|lakhs?|crores?|%|times)", re.I)
+
+
+def tables_without_rows(pages: List[str], tables: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    Tables where only the heading was found, because the rows below have no ruled lines: [{'page', 'kind': 'tx', 'rows'}].
+    The rows are read from the page text instead.
+    """
+    out = []
+    for number in sorted({t["page"] for t in tables if t["kind"] == "t" and t["rows"] and len(t["rows"]) <= 7
+                          and not any(_is_amount(re.sub(r"\s+", " ", str(c)).strip()) for r in t["rows"] for c in r if c)}):
+        text = pages[number - 1]
+        begin = re.search(r"(?m)^\s*(?:particulars|kpi|metrics?)\s*$", text, re.I)
+        if not begin:
+            continue
+        lines = [re.sub(r"\s+", " ", ln).strip() for ln in text[begin.start():].split("\n")]
+        lines = [ln for ln in lines if ln and not _UNIT_LINE.fullmatch(ln) and ln.lower() != "unit"]
+        first = next((i for i, ln in enumerate(lines) if _is_amount(ln)), 0)
+        # "Fiscal / 2026 / 2025 / 2024": the word covers every year below it
+        heading = re.sub(r"\bfiscals?((?:\s+20\d{2})+)", lambda m: " ".join(f"Fiscal {y}" for y in m.group(1).split()), " ".join(lines[:first]), flags=re.I)
+        rows = _read([heading, lines[first - 1]] + lines[first:]) if first > 1 else None
+        seen: Dict[Optional[str], List[str]] = {}
+        # One label with two sets of values means several entities are listed, so neither is safe to use
+        if rows and len(rows) > 1 and all(seen.setdefault(strict_concept(r[0]), r[1:]) == r[1:] for r in rows[1:]):
+            out.append({"page": number, "kind": "tx", "rows": rows})
+    return out
+
+
 def find_statements(pages: List[str]) -> List[Dict[str, Any]]:
     """The first readable profit and loss statement and balance sheet: [{'page', 'kind': 'st', 'rows'}]."""
     found: Dict[str, Dict[str, Any]] = {}

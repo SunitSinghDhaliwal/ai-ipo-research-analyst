@@ -11,8 +11,8 @@ from datetime import datetime
 from typing import Any, Callable, Dict, List, Optional
 
 from .figures import strict_concept
-from .statements import find_statements
-from .litigation import has_litigation_table
+from .statements import find_statements, tables_without_rows
+from .litigation import has_litigation_table, tables_from_text
 from .sections import build_document_section_hierarchy
 from .text_tables import extract_text_tables
 
@@ -187,7 +187,7 @@ def build_records(filing: Dict[str, Any], is_latest: bool) -> Dict[str, List[Dic
                **sections.get(p["page"], {}), "text": piece}
               for p in pages for n, piece in enumerate(split_text(p["text"]), 1)]
     tables, seen = [], {}
-    for t in find_statements(filing["pages"]) + filing["tables"]:
+    for t in find_statements(filing["pages"]) + tables_from_text(filing["pages"], filing["tables"]) + filing["tables"] + tables_without_rows(filing["pages"], filing["tables"]):
         where = (t["page"], t["kind"])
         seen[where] = seen.get(where, 0) + 1
         tables.append({**base, "table_id": f"{prefix}_p{t['page']}_{t['kind']}{seen[where]}", "page": t["page"],
