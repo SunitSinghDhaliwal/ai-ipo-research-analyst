@@ -18,6 +18,19 @@ question ─► router ─► specialist agent ─► retrieval (keyword + seman
 
 `api/ipo_core/` uses only the standard library. The FastAPI server and the Vercel function both import it, and its tests run in CI in seconds with no keys or models. It lives under `api/` because Vercel ships only that folder.
 
+## Uploads for $0
+
+Anyone can add a filing, and the app still runs on a free plan. The obvious design, a server that parses and embeds each PDF, needed 7 to 11 minutes per filing (estimated), a paid host and storage for other people's files. Instead:
+
+1. **The browser reads the PDF.** PyMuPDF runs in a background worker through Pyodide. It runs the same `ipo_core` Python files, which the page downloads from `/api/reader`, so there is one copy of the code.
+2. **Table detection only runs where it matters.** Finding tables is slow, so it runs on the 30 to 65 pages that hold a headline metric and several amounts. Borderless tables are rebuilt from the text.
+3. **The filing stays in the browser** (IndexedDB). Each question sends the page text and tables as gzip JSON: 1.4 MB for a draft and final of 1,471 pages, against Vercel's 4.5 MB limit.
+4. **The server keeps nothing.** It writes the filing to a temporary folder in the same layout as the bundled ones, answers, and deletes it. Every other module works unchanged.
+
+What it costs: the first upload downloads about 25 MB, uploaded filings get keyword search only, and each question resends the filing. I'd revisit this if people uploaded the same filings often enough for a shared index to pay for itself.
+
+The input comes from outside, so the server checks sizes before and after unpacking, accepts only expected fields, and builds its own file names.
+
 ## Failures worth knowing about
 
 Each was reproduced on real filings, then fixed with a regression test.
@@ -47,4 +60,6 @@ It proves a figure appears in the source cited beside it, allowing for rounding 
 - The benchmark is small, and its questions were written alongside the fixes, with these failures in mind. Treat it as a regression suite, not proof of accuracy on new filings.
 - It covers three companies, all reporting in ₹ million. Other units are handled in code and unit tests, but not yet on a full filing.
 - Risk factors must be numbered 1, 2, 3 under "SECTION II – RISK FACTORS", which is standard but not guaranteed.
-- There is no login or rate limit. Add both before exposing the upload endpoint.
+- The hourly question limit lives in each server instance's memory. It slows misuse but doesn't fully stop it.
+- `POST /api/upload` in the full version has no login. Keep it private.
+- Reading a large PDF needs a few hundred MB of memory, so older phones may fail. They get a message saying so.

@@ -10,6 +10,7 @@ A prospectus runs to 500–750 pages, and a second version arrives shortly befor
 
 ## What it does
 
+- **Works on any DRHP or RHP you upload.** The PDF is read inside your browser, so there is no file server to pay for and the PDF never leaves your device. A 700-page filing takes about 20 seconds.
 - **Checks its own answers.** After the model writes, rule-based code confirms each figure appears in the source cited beside it and each citation points to a real page. Anything that fails is listed above the answer.
 - **Keeps the model away from arithmetic.** Headline figures are read from the filing's tables, cross-checked across them, and growth and margins are calculated in Python with the formula shown.
 - **Compares draft and final.** New, dropped and re-ranked risk factors, newly reported years and restated figures, with no AI model involved.
@@ -26,6 +27,7 @@ Run them yourself with [`evals/run.py`](evals/run.py). Full outputs are in [`eva
 | Growth and margin questions computed correctly | 4 of 12 | **12 of 12** |
 | Unreported years answered with an invented "0.00%" | 4 of 4 | **0 of 4** |
 | Headline figures matching a reference set read separately from the raw PDF text | – | **42 of 42** |
+| The same figures, from PDFs read by the upload reader | – | **41 of 42**, 1 left out, 0 wrong |
 | Full answers correct, including 5 that should be refused | – | **14 of 14** |
 
 | Search method (16 questions, right page found) | Top 5 | Top 10 |
@@ -57,7 +59,8 @@ question ─► router ─► specialist agent ─► retrieval
 | Figures, comparison, verification | Same code: [`api/ipo_core`](api/ipo_core) | Same code |
 | Routing | Keywords | LangGraph with a model-based router and specialist agents |
 | Search | Keyword (BM25) | Keyword + semantic (ChromaDB) + reranker |
-| Upload a prospectus, open the PDF at the cited page | No | Yes |
+| Upload a prospectus and open it at the cited page | Yes, read in the browser | Yes, same way |
+| Add a filing to the semantic index | No | `scripts/ingest_ipo.py` or `POST /api/upload` |
 
 ## Deploy
 
@@ -147,7 +150,7 @@ Navigate to [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
 ## Tests and benchmarks
 
 ```bash
-python -m unittest discover tests      # 92 tests; needs the vector index
+python -m unittest discover tests      # 111 tests; needs the vector index
 python evals/run.py figures            # seconds, offline
 python evals/run.py calculations       # about 3 minutes, offline
 python evals/run.py retrieval          # about 2 minutes, offline
@@ -161,7 +164,10 @@ The dependency-free tests and the figures benchmark run on every push.
 
 - Not investment advice. It reports what filings say and gives no ratings.
 - Verification covers figures and citations, not whether the wording around them is right.
-- There is no login or rate limiting, so add both before exposing uploads.
+- Uploads need a PDF with real text. Scanned filings are refused with an explanation.
+- Uploaded filings use keyword search, which found the right page in its top 5 for 9 of 16 questions, against 14 for semantic search.
+- The free AI quota is shared by everyone. Each visitor gets 20 questions an hour (`QUESTIONS_PER_HOUR`), counted per server instance, so it slows misuse without fully stopping it. When the quota runs out, calculated figures and matching pages still appear.
+- `POST /api/upload` in the full version has no login. Don't expose it publicly.
 
 ## License
 

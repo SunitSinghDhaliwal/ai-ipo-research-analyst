@@ -863,6 +863,15 @@
       color: #991B1B;
     }
 
+    .upload-status.working { display: block; background: var(--card-bg); border: 1px solid var(--border); color: var(--text-main); }
+    .bar { height: 6px; border-radius: 3px; background: #E5E7EB; margin-top: 10px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+    .own-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); font-size: 14px; }
+    .own-row > span:first-child { flex: 1; min-width: 0; }
+    .own-row small { display: block; color: var(--text-muted); font-size: 12.5px; }
+    .own-row button { border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+    .dropzone:focus-visible { outline: 2px solid var(--accent); }
+
     /* Trust panel, citations and filing comparison */
     .trust { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 16px; margin-bottom: 14px;
       border: 1px solid var(--border); border-left: 3px solid #15803D; border-radius: var(--radius); background: var(--card-bg); font-size: 13px; }
@@ -1105,6 +1114,8 @@
         </div>
       </div>
 
+      <div class="upload-status" id="research-error" role="alert"></div>
+
       <!-- Loading State -->
       <div class="loading-container" id="research-loading">
         <div class="spinner"></div>
@@ -1170,61 +1181,47 @@
     <!-- 3. UPLOAD VIEW -->
     <div class="view-container" id="view-upload">
       <div class="view-header">
-        <h1 class="view-title">Upload New Document</h1>
-        <p class="view-subtitle">Add a new IPO prospectus to the vector knowledge base and sparse BM25 index. (Uploads work in the full Docker/local version; the live demo includes two pre-indexed IPOs.)</p>
+        <h1 class="view-title">Add a prospectus</h1>
+        <p class="view-subtitle">Upload the DRHP or RHP of any Indian IPO. Add both to see what changed between them.</p>
       </div>
 
       <div class="card">
-        <!-- PDF Dropzone -->
-        <div class="dropzone" id="pdf-dropzone" onclick="document.getElementById('pdf-file-input').click()">
-          <input type="file" id="pdf-file-input" accept=".pdf" style="display: none;" onchange="handleFileSelected(event)">
+        <div class="dropzone" id="pdf-dropzone" role="button" tabindex="0" onclick="document.getElementById('pdf-file-input').click()"
+             onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">
+          <input type="file" id="pdf-file-input" accept=".pdf,application/pdf" style="display: none;" onclick="event.stopPropagation()" onchange="readFile(this.files[0]); this.value = '';">
           <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
           </svg>
-          <div class="dropzone-title" id="dropzone-filename">Drop PDF file here, or click to browse</div>
-          <div class="dropzone-sub">Supports DRHP and RHP prospectus filings (.pdf format)</div>
+          <div class="dropzone-title">Drop a PDF here, or click to choose one</div>
+          <div class="dropzone-sub">Filings are on the SEBI, BSE and NSE websites. Up to 100 MB.</div>
         </div>
+        <div class="upload-status" id="upload-status" role="status"></div>
 
-        <form id="upload-form" onsubmit="handleUploadSubmit(event)">
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label" for="upload-company">Company Legal Name</label>
-              <input type="text" class="form-input" id="upload-company" placeholder="e.g. Tata Technologies Limited" required oninput="autoSuggestIpoId(this.value)">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="upload-ipoid">IPO Identifier</label>
-              <input type="text" class="form-input" id="upload-ipoid" placeholder="e.g. tata_tech_ipo" required>
-              <div class="form-hint">Canonical key used for strict cross-IPO isolation</div>
-            </div>
+        <form id="upload-form" onsubmit="saveFiling(event)" style="display:none; margin-top:20px;">
+          <div class="form-group">
+            <label class="form-label" for="upload-company">Company</label>
+            <input type="text" class="form-input" id="upload-company" maxlength="120" required>
           </div>
-
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label" for="upload-doctype">Document Type</label>
+              <label class="form-label" for="upload-doctype">Filing</label>
               <select class="form-input" id="upload-doctype">
-                <option value="DRHP">DRHP (Draft Red Herring Prospectus)</option>
-                <option value="RHP">RHP (Red Herring Prospectus)</option>
+                <option value="DRHP">DRHP (draft)</option>
+                <option value="RHP">RHP (final)</option>
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label" for="upload-date">Filing Date</label>
-              <input type="date" class="form-input" id="upload-date" value="2024-06-15" required>
+              <label class="form-label" for="upload-date">Filing date (optional)</label>
+              <input type="date" class="form-input" id="upload-date">
             </div>
           </div>
-
-          <label class="checkbox-row">
-            <input type="checkbox" id="upload-is-latest" checked>
-            <span>Mark this filing as the latest authoritative version for this company</span>
-          </label>
-
-          <button type="submit" class="btn-primary" id="btn-upload-submit">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span>Upload & Index Prospectus</span>
-          </button>
+          <button type="submit" class="btn-primary">Start researching</button>
         </form>
-
-        <div class="upload-status" id="upload-status"></div>
       </div>
+
+      <div class="card" id="own-filings" style="margin-top:16px;"></div>
+      <p class="cmp-note" style="margin-top:16px;">The PDF is read on your device and stays there. When you ask a question, the filing's text is sent to this app to find the
+        relevant pages, and those excerpts go to the AI provider (Groq) to write the answer. This app doesn't store your filing.</p>
     </div>
 
     <!-- 4. RESEARCH HISTORY VIEW -->
@@ -1263,8 +1260,7 @@
       companies: [],
       currentCompanyId: "hdbfs_ipo",
       currentScope: "latest",
-      history: [],
-      selectedFile: null
+      history: []
     };
 
     // --------------------------------------------------
@@ -1275,6 +1271,7 @@
         const res = await fetch("/api/companies");
         const data = await res.json();
         state.companies = data.companies || [];
+        await loadOwnFilings();
 
         // Check if currentCompanyId exists
         if (!state.companies.some(c => c.ipo_id === state.currentCompanyId)) {
@@ -1466,21 +1463,24 @@
       const examples = document.getElementById("examples-section");
 
       btn.disabled = true;
+      document.getElementById("research-error").className = "upload-status";
       loading.classList.add("active");
       examples.style.display = "none";
 
       try {
-        const response = await fetch("/api/research", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: query,
-            ipo_id: state.currentCompanyId,
-            document_target: state.currentScope
-          })
-        });
+        const asked = state.currentCompanyId;
+        const own = isOwn(asked);
+        const response = own
+          ? await sendOwn("/api/own/research", asked, state.currentScope, { query, document_target: state.currentScope })
+          : await fetch("/api/research", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ query, ipo_id: asked, document_target: state.currentScope })
+            });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The server couldn't answer. Please try again.");
+        if (own) data.ipo_id = asked;
         btn.disabled = false;
         loading.classList.remove("active");
         examples.style.display = "block";
@@ -1501,7 +1501,9 @@
         btn.disabled = false;
         loading.classList.remove("active");
         examples.style.display = "block";
-        alert("Error executing research: " + err.message);
+        const box = document.getElementById("research-error");
+        box.textContent = err.message;
+        box.className = "upload-status error";
       }
     }
 
@@ -1601,6 +1603,7 @@
     function pdfLink(ipoId, docType, page) {
       const comp = state.companies.find(c => c.ipo_id === (ipoId || state.currentCompanyId));
       if (!comp || !(comp.pdfs || []).includes(docType) || !page) return "";
+      if (comp.own) return `<a class="pdf-link" href="#" data-t="${escapeHtml(docType)}" data-c="${escapeHtml(comp.ipo_id)}" onclick="event.stopPropagation(); event.preventDefault(); openOwnPdf(this.dataset.c, this.dataset.t, ${Number(page) || 1})">Open ${escapeHtml(docType)} at page ${escapeHtml(page)}</a>`;
       const url = `/api/pdf/${encodeURIComponent(comp.ipo_id)}/${encodeURIComponent(docType)}#page=${encodeURIComponent(page)}`;
       return `<a class="pdf-link" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open ${escapeHtml(docType)} at page ${escapeHtml(page)}</a>`;
     }
@@ -1628,10 +1631,14 @@
       sub.textContent = comp ? comp.name : "";
       body.innerHTML = `<p class="cmp-note">Comparing filings…</p>`;
       try {
-        const res = await fetch(`/api/compare/${encodeURIComponent(state.currentCompanyId)}`);
+        const res = isOwn(state.currentCompanyId)
+          ? await sendOwn("/api/own/compare", state.currentCompanyId, "comparative", {})
+          : await fetch(`/api/compare/${encodeURIComponent(state.currentCompanyId)}`);
         const c = await res.json();
         if (!res.ok) { body.innerHTML = `<p class="cmp-note">${escapeHtml(c.detail)}</p>`; return; }
-        sub.textContent = `${c.company}: draft of ${c.drhp.filing_date} vs final of ${c.rhp.filing_date}`;
+        c.ipo_id = state.currentCompanyId;
+        const dated = d => d ? ` of ${d}` : "";
+        sub.textContent = `${c.company}: draft${dated(c.drhp.filing_date)} vs final${dated(c.rhp.filing_date)}`;
         renderCompare(c, body);
       } catch (e) {
         body.innerHTML = `<p class="cmp-note">The comparison could not be loaded: ${escapeHtml(e.message)}</p>`;
@@ -1789,94 +1796,185 @@
     }
 
     // --------------------------------------------------
-    // Upload Handling
+    // The visitor's own filings, kept in this browser (IndexedDB)
     // --------------------------------------------------
-    function handleFileSelected(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      state.selectedFile = file;
-      document.getElementById("dropzone-filename").textContent = file.name + ` (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+    const MAX_PDF_MB = 100;
+    let filings = [];       // {id, owner, company, document_type, filing_date, pages, tables, pdf}
+    let pending = null;     // read, waiting for the details to be confirmed
+    let worker = null;
+
+    const isOwn = id => String(id).startsWith("own:");
+
+    function ownerKey(company) {
+      return "own:" + company.toLowerCase().replace(/\b(limited|ltd|private|pvt|the)\b/g, " ").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
     }
 
-    function autoSuggestIpoId(companyName) {
-      if (!companyName) return;
-      const clean = companyName.toLowerCase()
-        .replace(/limited|ltd|pvt|private/g, '')
-        .trim()
-        .replace(/[^a-z0-9]+/g, '_')
-        .replace(/^_+|_+$/g, '');
-      const ipoId = clean ? clean + "_ipo" : "";
-      document.getElementById("upload-ipoid").value = ipoId;
+    function store(mode, action) {
+      return new Promise((resolve, reject) => {
+        const open = indexedDB.open("ipo-filings", 1);
+        open.onupgradeneeded = () => open.result.createObjectStore("filings", { keyPath: "id" });
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction("filings", mode);
+          const req = action(tx.objectStore("filings"));
+          tx.oncomplete = () => { open.result.close(); resolve(req.result); };
+          tx.onerror = tx.onabort = () => { open.result.close(); reject(tx.error); };
+        };
+      });
     }
 
-    async function handleUploadSubmit(e) {
-      e.preventDefault();
-      if (!state.selectedFile) {
-        alert("Please select a PDF file first.");
-        return;
-      }
+    async function loadOwnFilings() {
+      try { filings = await store("readonly", s => s.getAll()); } catch (err) { console.warn("No browser storage:", err); }
+      mergeOwnCompanies();
+    }
 
-      const company = document.getElementById("upload-company").value.trim();
-      const ipoId = document.getElementById("upload-ipoid").value.trim();
-      const docType = document.getElementById("upload-doctype").value;
-      const filingDate = document.getElementById("upload-date").value;
-      const isLatest = document.getElementById("upload-is-latest").checked;
-
-      const btn = document.getElementById("btn-upload-submit");
-      const statusBox = document.getElementById("upload-status");
-
-      btn.disabled = true;
-      btn.innerHTML = `<div class="spinner" style="width:14px;height:14px;margin:0;display:inline-block;"></div> Ingesting & Indexing...`;
-      statusBox.className = "upload-status";
-      statusBox.style.display = "";
-
-      const formData = new FormData();
-      formData.append("file", state.selectedFile);
-      formData.append("company", company);
-      formData.append("ipo_id", ipoId);
-      formData.append("doc_type", docType);
-      formData.append("filing_date", filingDate);
-      formData.append("is_latest", isLatest ? "true" : "false");
-
-      try {
-        const res = await fetch("/api/upload", {
-          method: "POST",
-          body: formData
+    function mergeOwnCompanies() {
+      state.companies = state.companies.filter(c => !c.own);
+      for (const owner of new Set(filings.map(f => f.owner))) {
+        const mine = filings.filter(f => f.owner === owner);
+        const has = t => mine.some(f => f.document_type === t);
+        const latest = has("RHP") ? "RHP" : "DRHP", both = has("DRHP") && has("RHP");
+        const name = mine[mine.length - 1].company;
+        state.companies.push({
+          ipo_id: owner, own: true, name, short_name: name.replace(/\s+Limited$/i, "") + " (yours)", available_docs: mine.map(f => f.document_type),
+          latest_doc: latest, pdfs: mine.filter(f => f.pdf).map(f => f.document_type),
+          scopes: [
+            { id: "latest", label: "Latest", hint: latest, available: true },
+            { id: "drhp", label: "DRHP", hint: has("DRHP") ? "Draft" : "Not added", available: has("DRHP") },
+            { id: "rhp", label: "RHP", hint: has("RHP") ? "Final Prospectus" : "Not added", available: has("RHP") },
+            { id: "comparative", label: "Comparative", hint: both ? "DRHP vs RHP" : "Needs both filings", available: both },
+          ],
+          examples: [
+            { category: "Financials", text: "What was the company's revenue and revenue growth?" },
+            { category: "Risk", text: "What are the major risks associated with the company?" },
+            { category: "Litigation", text: "What litigation is currently disclosed?" },
+            { category: "Related Parties", text: "What related-party transactions are disclosed?" },
+            { category: "Offer", text: "What will the company use the IPO proceeds for?" },
+            ...(both ? [{ category: "DRHP → RHP", text: "What changed between the DRHP and RHP?" }] : []),
+          ],
         });
-
-        const result = await res.json();
-        btn.disabled = false;
-        btn.innerHTML = `<span>Upload & Index Prospectus</span>`;
-
-        if (res.ok) {
-          statusBox.className = "upload-status success";
-          statusBox.innerHTML = `
-            <strong>Indexed.</strong> ${escapeHtml(result.message)}<br>
-            <span style="font-size:12px;">Total searchable chunks in knowledge base: ${result.total_indexed_documents}</span><br>
-            <a href="#" data-c="${escapeHtml(result.ipo_id)}" onclick="selectUploadedCompany(this.dataset.c); return false;" style="color:#166534; font-weight:600; text-decoration:underline; margin-top:6px; display:inline-block;">
-              Start researching ${escapeHtml(result.company)} →
-            </a>
-          `;
-          // Refresh company dropdown
-          await init();
-        } else if (result.status === "unavailable") {
-          statusBox.className = "upload-status error";
-          statusBox.textContent = "Not available in the live demo: " + result.detail;
-        } else {
-          statusBox.className = "upload-status error";
-          statusBox.textContent = "Upload failed: " + (result.detail || "Server error");
-        }
-      } catch (err) {
-        btn.disabled = false;
-        btn.innerHTML = `<span>Upload & Index Prospectus</span>`;
-        statusBox.className = "upload-status error";
-        statusBox.textContent = "Network error: " + err.message;
       }
+      renderOwnFilings();
     }
 
-    function selectUploadedCompany(ipoId) {
-      updateCompanySelection(ipoId);
+    function renderOwnFilings() {
+      const box = document.getElementById("own-filings");
+      box.style.display = filings.length ? "" : "none";
+      box.innerHTML = `<div class="cmp-h" style="margin-top:0;">Your filings</div>` + filings.map(f => `
+        <div class="own-row">
+          <span>${escapeHtml(f.company)}<small>${escapeHtml(f.document_type)} · ${f.pages.length} pages${f.filing_date ? " · " + escapeHtml(f.filing_date) : ""}</small></span>
+          <button type="button" data-o="${escapeHtml(f.owner)}" onclick="researchOwn(this.dataset.o)">Research</button>
+          <button type="button" data-i="${escapeHtml(f.id)}" onclick="removeFiling(this.dataset.i)" aria-label="Remove ${escapeHtml(f.company)} ${escapeHtml(f.document_type)}">Remove</button>
+        </div>`).join("");
+    }
+
+    function researchOwn(owner) {
+      updateCompanySelection(owner);
       switchView("research");
+    }
+
+    function uploadStatus(kind, html) {
+      const box = document.getElementById("upload-status");
+      box.className = "upload-status" + (kind ? " " + kind : "");
+      box.innerHTML = html || "";
+    }
+
+    function showProgress(text, share) {
+      const bar = document.querySelector("#upload-status .bar i");
+      if (!bar) uploadStatus("working", `<span id="upload-stage"></span><div class="bar" aria-hidden="true"><i></i></div>`);
+      document.getElementById("upload-stage").textContent = text;
+      document.querySelector("#upload-status .bar i").style.width = Math.round(share * 100) + "%";
+    }
+
+    async function readFile(file) {
+      if (!file) return;
+      const form = document.getElementById("upload-form");
+      form.style.display = "none";
+      pending = null;
+      if (file.size > MAX_PDF_MB * 2 ** 20) { uploadStatus("error", `This PDF is larger than ${MAX_PDF_MB} MB.`); return; }
+      uploadStatus();
+      if (worker && worker.busy) worker.terminate(), worker = null;  // a new file replaces the one being read
+      if (!worker) worker = new Worker("/reader.js");
+      worker.busy = true;
+      worker.onerror = () => { worker.busy = false; worker = null; uploadStatus("error", "The PDF reader couldn't start in this browser. Try a recent version of Chrome, Edge, Firefox or Safari."); };
+      worker.onmessage = ({ data }) => {
+        if (data.stage === "start") showProgress("Starting the PDF reader. The first time, this downloads about 25 MB.", 0.03);
+        else if (data.stage === "text") showProgress("Reading the pages…", 0.1 + 0.4 * data.share);
+        else if (data.stage === "tables") showProgress("Finding the financial tables…", 0.5 + 0.5 * data.share);
+        else {
+          worker.busy = false;
+          if (data.stage === "problem") { uploadStatus("error", escapeHtml(data.message)); return; }
+          pending = { ...data.filing, pdf: file };
+          document.getElementById("upload-company").value = pending.company;
+          document.getElementById("upload-doctype").value = pending.document_type;
+          document.getElementById("upload-date").value = pending.filing_date || "";
+          uploadStatus("success", `<strong>Read ${pending.pages.length} pages.</strong> Check these details, which came from the filing.`);
+          form.style.display = "";
+          if (!pending.company) document.getElementById("upload-company").focus();
+        }
+      };
+      const bytes = await file.arrayBuffer();
+      worker.postMessage(bytes, [bytes]);
+    }
+
+    async function saveFiling(e) {
+      e.preventDefault();
+      if (!pending) return;
+      const company = document.getElementById("upload-company").value.trim();
+      const owner = ownerKey(company);
+      if (owner === "own:") { uploadStatus("error", "Enter the company's name."); return; }
+      const type = document.getElementById("upload-doctype").value;
+      const filing = { ...pending, company, owner, id: owner + ":" + type, document_type: type, filing_date: document.getElementById("upload-date").value || null };
+      filings = filings.filter(f => f.id !== filing.id).concat(filing);
+      try { await store("readwrite", s => s.put(filing)); }
+      catch (err) { console.warn("Kept for this visit only:", err); }  // private windows and full disks refuse storage
+      pending = null;
+      document.getElementById("upload-form").style.display = "none";
+      uploadStatus();
+      mergeOwnCompanies();
+      state.currentCompanyId = owner;
+      renderCompanyOptions();
+      researchOwn(owner);
+    }
+
+    async function removeFiling(id) {
+      const gone = filings.find(f => f.id === id);
+      filings = filings.filter(f => f.id !== id);
+      try { await store("readwrite", s => s.delete(id)); } catch (err) { console.warn(err); }
+      mergeOwnCompanies();
+      if (gone && state.currentCompanyId === gone.owner) {
+        const next = state.companies.some(c => c.ipo_id === gone.owner) ? gone.owner : state.companies[0].ipo_id;
+        state.currentCompanyId = next;
+        updateCompanySelection(next);
+      }
+      renderCompanyOptions();
+    }
+
+    async function sendOwn(url, owner, scope, body) {
+      const mine = filings.filter(f => f.owner === owner);
+      const latest = mine.some(f => f.document_type === "RHP") ? "RHP" : "DRHP";
+      const wanted = scope === "comparative" ? ["DRHP", "RHP"] : [{ drhp: "DRHP", rhp: "RHP" }[scope] || latest];
+      const company = mine[mine.length - 1].company;  // one name, even if the two covers differ slightly
+      const send = mine.filter(f => wanted.includes(f.document_type))
+        .map(({ document_type, filing_date, pages, tables }) => ({ company, document_type, filing_date, pages, tables }));
+      const packed = new Blob([JSON.stringify({ ...body, filings: send })]).stream().pipeThrough(new CompressionStream("gzip"));
+      return fetch(url, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: await new Response(packed).blob() });
+    }
+
+    function openOwnPdf(owner, type, page) {
+      const f = filings.find(x => x.owner === owner && x.document_type === type);
+      if (!f || !f.pdf) return;
+      const url = URL.createObjectURL(f.pdf);
+      window.open(url + "#page=" + page, "_blank");
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    function setUpDropzone() {
+      const zone = document.getElementById("pdf-dropzone");
+      const over = on => e => { e.preventDefault(); zone.classList.toggle("dragover", on); };
+      zone.addEventListener("dragover", over(true));
+      zone.addEventListener("dragleave", over(false));
+      zone.addEventListener("drop", e => { over(false)(e); readFile(e.dataTransfer.files[0]); });
     }
 
     // --------------------------------------------------
@@ -1911,7 +2009,7 @@
         body.innerHTML = "This platform is an AI Research Prototype designed to parse Indian IPO prospectuses. All outputs are derived strictly from public DRHP and RHP filings and are for technical evaluation and research demonstration only. No representations or warranties of investment suitability are made.";
       } else {
         title.textContent = "Privacy Policy (Draft for review)";
-        body.innerHTML = "Uploaded prospectuses and user queries are processed locally and securely within the local system runtime. No personal identification data is stored or commercialized.";
+        body.innerHTML = "Filings you add are read on your device and kept in your browser until you remove them. When you ask a question, the filing's text is sent to this app, used for that answer and then deleted. Relevant excerpts and your question go to Groq, the AI provider, under its own terms. To limit misuse, the app counts questions per network address for an hour.";
       }
       modal.classList.add("active");
     }
@@ -1921,7 +2019,7 @@
     }
 
     // Run on startup
-    window.addEventListener("DOMContentLoaded", init);
+    window.addEventListener("DOMContentLoaded", () => { setUpDropzone(); init(); });
   </script>
 </body>
 </html>

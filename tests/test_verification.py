@@ -49,6 +49,13 @@ class TestVerifier(unittest.TestCase):
     def test_formula_constant_and_page_lists_are_not_figures(self):
         self.assertEqual(material_numbers("(24,137.1 / 1,068,775.8) × 100, see pages 305, 53 and 278"), ["24,137.1", "1,068,775.8"])
 
+    def test_restated_in_larger_units(self):
+        check = lambda text, src: verify_answer(text, [{"source_id": "a_p1_c1", "page": 1, "text": src}])["numbers_verified"]
+        self.assertEqual(check("Revenue reached ₹1.47 trillion [a_p1_c1, Page 1]", "1,468,853"), 1)
+        self.assertEqual(check("An offer of ₹100 billion [a_p1_c1, Page 1]", "₹100,000.0 million"), 1)
+        self.assertEqual(check("Revenue reached ₹1.57 trillion [a_p1_c1, Page 1]", "1,468,853"), 0)
+        self.assertEqual(check("Debt of ₹2.0 billion [a_p1_c1, Page 1]", "March 31, 2025"), 0)
+
     def test_model_doing_its_own_arithmetic_is_flagged(self):
         self.assertEqual(self.types("Profit fell by 2,849.2 million [hdbfs_rhp_p44_t1, Page 44]."), ["unsupported_number"])
 

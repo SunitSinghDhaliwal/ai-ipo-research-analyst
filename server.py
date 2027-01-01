@@ -30,6 +30,7 @@ from bm25_retriever import load_all_documents, build_bm25_index
 from ingest_ipo import run_pipeline
 from ipo_core.filing_diff import cached_comparison
 from registry import clean_ipo_id as normalise_ipo_id
+import index as lite  # the endpoints for a visitor's own filings are the same in both versions
 
 app = FastAPI(
     title="IPO Research Agent API",
@@ -211,6 +212,16 @@ async def root():
     if not index_file.exists():
         raise HTTPException(status_code=404, detail="UI index.html not found.")
     return FileResponse(index_file)
+
+
+@app.get("/reader.js")
+def reader_script():
+    return FileResponse(STATIC_DIR / "reader.js", media_type="text/javascript")
+
+
+app.get("/api/reader")(lite.reader)
+app.post("/api/own/research", response_model=lite.ResearchResponse)(lite.research_own)
+app.post("/api/own/compare")(lite.compare_own)
 
 
 _health_cache: Dict[str, Any] = {}

@@ -37,7 +37,7 @@ def material_numbers(text: str) -> List[str]:
                   r"\s+\d{1,2}(?:,\s*\d{4})?", " ", text, flags=re.I)
     text = re.sub(r"\b(?:fy|fiscal)\s*'?\d{2,4}(?:\s*[-–]\s*\d{2,4})?", " ", text, flags=re.I)
     text = re.sub(r"(?m)^\s*(?:\d{1,2}[.)]|#+)\s", " ", text)
-    text = re.sub(r"\bpages?\s*:?\s*\d+(?:\s*(?:,|and|&|[-–‑])\s*\d+)*", " ", text, flags=re.I)
+    text = re.sub(r"\b(?:pages?|pp?\.)\s*:?\s*\d+(?:\s*(?:,|and|&|[-–‑])\s*\d+)*", " ", text, flags=re.I)
     text = re.sub(r"[×x*]\s*100\b(?!\s*%)", " ", text)  # the constant in a percentage formula
     found = []
     for m in _NUMBER.finditer(text):
@@ -67,6 +67,21 @@ def _matches(token: str, pool: Iterable[float], scaled: bool) -> bool:
             if any(abs(p * k - value) <= tol for k in _SCALES[1:]):
                 return True
     return False
+
+
+_BIG = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(lakh\s+crore|trillion|billion|tn|bn)\b", re.I)
+_IN_MILLIONS = {"b": 1e3, "t": 1e6, "l": 1e6}
+
+
+def _restated(amount: str, unit: str, pool: Iterable[float]) -> bool:
+    """'₹1.47 trillion' for a filing that prints 1,468,853 (million) or 146,885.3 (crore), to the digits written."""
+    factor = _IN_MILLIONS[unit[0].lower()]
+    digits = amount.replace(",", "")
+    decimals = len(digits.split(".")[1]) if "." in digits else 0
+    if len(digits.replace(".", "").strip("0")) < 2 and float(digits) < 100:
+        return False  # "2 billion" is too rough to tie to one figure
+    want, tol = float(digits) * factor, 0.5 * 10 ** -decimals * factor
+    return any(abs(p * k - want) <= tol for p in pool for k in (1, 10) if not (p == int(p) and 1900 <= p < 2100))
 
 
 def _flatten(obj: Any) -> Set[float]:
@@ -115,7 +130,13 @@ def verify_answer(answer: str, sources: List[Dict[str, Any]], calculation: Any =
                 citations_valid += 1
         cited_ids = [sid for sid, _ in cited if sid in by_id]
         pool = set().union(*[src_numbers[s] for s in cited_ids]) if cited_ids else all_numbers
-        for tok in material_numbers(CITATION.sub(" ", line)):
+        text = CITATION.sub(" ", line)
+        for m in reversed(list(_BIG.finditer(text))):
+            if _restated(m.group(1), m.group(2), pool | calc_numbers):
+                numbers_total += 1
+                numbers_verified += 1
+                text = text[:m.start()] + " " + text[m.end():]
+        for tok in material_numbers(text):
             numbers_total += 1
             if _matches(tok, pool, True) or _matches(tok, calc_numbers, False):
                 numbers_verified += 1

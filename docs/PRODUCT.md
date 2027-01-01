@@ -43,6 +43,7 @@ General chatbots help with reading but create a second problem: one wrong figure
 
 - **Coverage for correctness.** When a table's year is ambiguous, the figure is dropped. The app will sometimes say "not found" when a person could work it out.
 - **Explainable for clever.** Risk factors are paired by wording similarity, not a language model. It's instant, free and repeatable, but a heavily rewritten risk can look new. The report says so.
+- **Private and free over fast search.** Uploads are read on the visitor's device and never stored. That keeps running costs at zero and removes a trust barrier, but uploaded filings get simpler search than the full version.
 - **Two deployments.** The public demo leaves out the large search models to fit a serverless limit. Both versions share the code that handles figures and verification, so the numbers agree.
 
 ## What I would test next
