@@ -41,7 +41,7 @@ class TestOwnFilings(unittest.TestCase):
     def setUpClass(cls):
         cls.draft, cls.final = filing("hdb_financial_services_drhp"), filing("hdb_financial_services_rhp")
 
-    def ask(self, fail=None, **body):
+    def ask(self, fail=None, finish="stop", text="Revenue grew.", **body):
         """Runs the real path up to the AI call, which is replaced. Returns the response and what the model was sent."""
         sent = {}
 
@@ -49,7 +49,7 @@ class TestOwnFilings(unittest.TestCase):
             sent.update(kw)
             if fail:
                 raise RuntimeError(fail)
-            return mock.Mock(choices=[mock.Mock(message=mock.Mock(content="Revenue grew."))])
+            return mock.Mock(choices=[mock.Mock(finish_reason=finish, message=mock.Mock(content=text))])
         with mock.patch.dict(os.environ, {"GROQ_API_KEY": "test"}), mock.patch("groq.Groq") as groq:
             groq.return_value.chat.completions.create.side_effect = create
             return send("/api/own/research", **body), sent
@@ -81,6 +81,14 @@ class TestOwnFilings(unittest.TestCase):
         self.assertIn("quota", d["answer"])
         self.assertIn("+15.02%", d["answer"])
         self.assertEqual(d["verification"]["status"], "verified")
+
+    def test_cut_off_answer_says_so(self):
+        r, _ = self.ask(query="What was the revenue growth?", filings=[self.final], finish="length")
+        self.assertIn("cut short", r.json()["answer"])
+        r, _ = self.ask(query="What was the revenue growth?", filings=[self.final], text="Up 15.02% [a_rhp_p1_t1, Page 1]; [a_rhp_p2")
+        self.assertIn("cut short", r.json()["answer"])
+        r, _ = self.ask(query="What was the revenue growth?", filings=[self.final], text="Up 15.02% [a_rhp_p1_t1, Page 1].")
+        self.assertNotIn("cut short", r.json()["answer"])
 
     def test_missing_filing_is_refused_without_ai(self):
         r, sent = self.ask(query="What changed?", document_target="comparative", filings=[self.final])

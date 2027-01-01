@@ -709,6 +709,10 @@ def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> Res
         msg = completion.choices[0].message
         answer = re.sub(r"<think>.*?</think>", "", msg.content or "", flags=re.DOTALL).strip() \
             or "No answer generated. Please try again."
+        last = answer.splitlines()[-1]
+        open_citation = max(last.rfind("["), last.rfind("【")) > max(last.rfind("]"), last.rfind("】"))
+        if completion.choices[0].finish_reason == "length" or open_citation:
+            answer += "\n\n**This answer was cut short.** Try again, or ask about one part of it."
 
         return ResearchResponse(
             query=query,
