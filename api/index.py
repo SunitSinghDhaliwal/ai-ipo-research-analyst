@@ -649,7 +649,7 @@ def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> Res
                     calculation = {"method": "llm_extracted", "items": compute_financial_calculations(figures), "missing": []}
                     calc_block = "\n\nCALCULATIONS (computed in Python from figures in the excerpts):\n" + "\n".join(
                         f"- {c['metric']} {c['from_period']} -> {c['to_period']}: {c['formula']}" for c in calculation["items"])
-            if calculation and calculation["items"]:
+            if calculation and (calculation["items"] or target == "comparative"):
                 known = {s["source_id"] for s in sources}
                 sources += [f for f in fact_sources(calculation, processed, ipo_id, target) if f["source_id"] not in known]
             system_prompt += (

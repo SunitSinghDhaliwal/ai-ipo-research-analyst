@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .figures import CONCEPT_NAMES, annual_figures, filing_unit, is_full_year
-from .filing_diff import find_filings
+from .filing_diff import cached_comparison, find_filings
 
 _QUERY_TERMS = [
     ("ebitda", r"ebitda"),
@@ -140,7 +140,7 @@ def prompt_block(calc: Dict[str, Any]) -> str:
 
 
 def fact_sources(calc: Dict[str, Any], processed_dir: Optional[Path], ipo_id: str, scope: str) -> List[Dict[str, Any]]:
-    """Table records behind a calculation, so its citations always resolve to visible evidence."""
+    """Records behind a calculation or comparison, so its citations always resolve to visible evidence."""
     wanted = {x["source_id"] for c in calc.get("items", []) for x in c["citations"]}
     out = []
     for doc, d in find_filings(processed_dir, ipo_id).items() if wanted else []:
@@ -150,4 +150,11 @@ def fact_sources(calc: Dict[str, Any], processed_dir: Optional[Path], ipo_id: st
                 out.append({"source_id": t["table_id"], "page": t["page"], "document_type": doc, "ipo_id": ipo_id,
                             "company": t.get("company"), "content_type": "table", "section_path": "Financial statements",
                             "text": "\n".join(r for r in rows if r)})
+    report = cached_comparison(processed_dir, ipo_id) if scope == "comparative" else None
+    risks = {r["source_id"] for r in report["risk_factors"]["added"] if r.get("source_id")} if report else set()
+    if risks:
+        for c in json.loads((find_filings(processed_dir, ipo_id)["RHP"] / "text_chunks.json").read_text(encoding="utf-8")):
+            if c["chunk_id"] in risks:
+                out.append({"source_id": c["chunk_id"], "page": c["page"], "document_type": "RHP", "ipo_id": ipo_id, "company": c.get("company"),
+                            "content_type": "text", "section_path": c.get("section_path") or "Risk factors", "text": c["text"]})
     return out

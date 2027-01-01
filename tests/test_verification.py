@@ -7,6 +7,7 @@ sys.path.insert(0, str(ROOT / "api"))
 
 from ipo_core.facts import compute, load_facts
 from ipo_core.filing_diff import cached_comparison, comparison_prompt
+from ipo_core.facts import fact_sources
 from ipo_core.verify import material_numbers, verify_answer
 
 PROCESSED = ROOT / "data" / "processed"
@@ -80,6 +81,15 @@ class TestFilingComparison(unittest.TestCase):
 
     def test_nothing_restated_between_filings(self):
         self.assertFalse([f for f in self.c["figures"] if f["kind"] == "changed"])
+
+    def test_every_new_risk_has_a_real_source(self):
+        added = cached_comparison(PROCESSED, "hdbfs_ipo")["risk_factors"]["added"]
+        sources = {s["source_id"]: s for s in fact_sources({"items": []}, PROCESSED, "hdbfs_ipo", "comparative")}
+        text = comparison_prompt(PROCESSED, "hdbfs_ipo")
+        for r in added:
+            self.assertEqual(sources[r["source_id"]]["page"], r["page"])
+            self.assertIn(r["heading"][:25], " ".join(sources[r["source_id"]]["text"].split()))
+            self.assertIn(f"[{r['source_id']}, Page {r['page']}]", text)
 
     def test_prior_year_is_never_presented_as_the_draft_figure(self):
         text = comparison_prompt(PROCESSED, "hdbfs_ipo")

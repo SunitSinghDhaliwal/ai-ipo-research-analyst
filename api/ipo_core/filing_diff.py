@@ -147,15 +147,29 @@ def load_filing(directory: Path) -> Dict[str, Any]:
     return {"pages": read("pages.json"), "tables": read("tables.json")}
 
 
+def _cite_risks(risks: List[Dict[str, Any]], directory: Path) -> None:
+    """Attach the passage each risk starts in. Given only a page, the model makes up a source ID."""
+    plain = lambda s: re.sub(r"\W+", "", s).lower()
+    by_page: Dict[int, List[Dict[str, Any]]] = {}
+    for c in json.loads((directory / "text_chunks.json").read_text(encoding="utf-8")):
+        by_page.setdefault(c["page"], []).append(c)
+    for r in risks:
+        on_page, start = by_page.get(r["page"], []), plain(r["heading"])[:40]
+        hit = next((c for c in on_page if start in plain(c["text"])), on_page[0] if on_page else None)
+        r["source_id"] = hit["chunk_id"] if hit else None
+
+
 def compare_filings(drhp_dir: Path, rhp_dir: Path) -> Dict[str, Any]:
     old, new = load_filing(drhp_dir), load_filing(rhp_dir)
     unit_old = filing_unit([p["text"] for p in old["pages"]])
     unit_new = filing_unit([p["text"] for p in new["pages"]])
+    risks = diff_risk_factors(extract_risk_factors(old["pages"]), extract_risk_factors(new["pages"]))
+    _cite_risks(risks["added"], rhp_dir)
     meta = lambda f: {"filing_date": f["pages"][0].get("filing_date"), "pages": len(f["pages"])}
     return {
         "company": new["pages"][0].get("company"), "ipo_id": new["pages"][0].get("ipo_id"),
         "drhp": meta(old), "rhp": meta(new),
-        "risk_factors": diff_risk_factors(extract_risk_factors(old["pages"]), extract_risk_factors(new["pages"])),
+        "risk_factors": risks,
         "figures": diff_figures(annual_figures(old["tables"], unit_old), annual_figures(new["tables"], unit_new)),
         "method": "Computed by rules from both filings, with no AI model. Risk factors are paired by wording similarity, "
                   "so a heavily rewritten risk can show up as both added and dropped. Items marked as related share wording with an "
@@ -217,7 +231,8 @@ def comparison_prompt(processed_dir: Optional[Path], ipo_id: str) -> str:
     out.append(f"- Risk factors: {r['drhp_count']} in DRHP, {r['rhp_count']} in RHP")
     for a in r["added"]:
         how = f"split out of DRHP risk {a['closest']['number']}" if a["related"] else "new"
-        out.append(f"- RHP risk {a['number']} (RHP page {a['page']}, {how}): {a['heading'][:220]}")
+        cite = f" [{a['source_id']}, Page {a['page']}]" if a.get("source_id") else ""
+        out.append(f"- RHP risk {a['number']} ({how}): {a['heading'][:220]}{cite}")
     return "\n".join(out) + "\n"
 
 
