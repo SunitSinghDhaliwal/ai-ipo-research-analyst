@@ -1713,11 +1713,12 @@
       });
 
       // Enhanced Source Citations: [source_id, Page N] or [Source: Page N, source_id]
-      html = html.replace(/\[(?:Source:\s*)?([a-zA-Z0-9_\-]+),\s*(?:Page\s*)?(\d+)\]/gi, (match, id, page) => {
-        return citeButton(id, page);
-      });
-      html = html.replace(/\[(?:Source:\s*)?Page\s*(\d+)[,\s]+([a-zA-Z0-9_\-]+)\]/gi, (match, page, id) => {
-        return citeButton(id, page);
+      // Models vary the order and spacing, and sometimes put several sources in one bracket.
+      html = html.replace(/\[([^\[\]\n]*?page[^\[\]\n]*?)\]/gi, (match, inner) => {
+        const ids = inner.match(/[a-z0-9]+(?:_[a-z0-9]+)+/gi) || [];
+        const pages = [...inner.matchAll(/page:?\s*(\d+)/gi)].map(m => m[1]);
+        if (!ids.length || !pages.length) return match;
+        return ids.map((id, i) => citeButton(id, pages[Math.min(i, pages.length - 1)])).join(" ");
       });
 
       // Headers (convert ### to clean, subtle styled headers)

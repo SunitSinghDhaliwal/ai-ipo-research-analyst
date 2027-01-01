@@ -105,7 +105,7 @@ def compute(query: str, facts: Dict[str, Any], default_concepts: Optional[List[s
                 n, d = facts[c].get(p), facts["revenue"].get(p)
                 if n and d and d["value"] and n["unit"] == d["unit"]:
                     v = n["value"] / d["value"] * 100
-                    items.append({"kind": "margin", "metric": f"{CONCEPT_NAMES[c]} margin", "to_period": p, "from_period": None,
+                    items.append({"kind": "margin", "metric": f"{CONCEPT_NAMES[c]} as % of revenue from operations", "to_period": p, "from_period": None,
                                   "unit": n["unit"], "change_pct": round(v, 2), "from_value": d["value"], "to_value": n["value"],
                                   "formula": f"{n['value']:,} ÷ {d['value']:,} = {v:.2f}%", "citations": [_cite(n), _cite(d)]})
     return {"method": "deterministic_python", "items": items, "missing": missing, "available": available}
@@ -114,15 +114,25 @@ def compute(query: str, facts: Dict[str, Any], default_concepts: Optional[List[s
 def prompt_block(calc: Dict[str, Any]) -> str:
     """The same results as text for the model, which is told to copy and not compute."""
     lines = []
+    last_margin: Dict[str, float] = {}
     for c in calc.get("items", []):
         cites = " ".join(f"[{x['source_id']}, Page {x['page']}]" for x in c["citations"])
         span = f"{c['from_period']} -> {c['to_period']}" if c["from_period"] else c["to_period"]
         amounts = (f"{c['from_value']:,} -> {c['to_value']:,} {c['unit']}, absolute change {c['abs_change']:+,} {c['unit']}; "
                    if c["kind"] == "growth" else "")
-        lines.append(f"- {c['metric']} {span}: {amounts}{c['formula']} {cites}")
+        trend = ""
+        if c["kind"] == "margin":
+            before = last_margin.get(c["metric"])
+            if before is not None:
+                d = c["change_pct"] - before
+                trend = f" ({'up' if d > 0 else 'down' if d < 0 else 'flat'} from {before:.2f}% the year before)"
+            last_margin[c["metric"]] = c["change_pct"]
+        elif c["change_pct"]:
+            trend = " (increase)" if c["change_pct"] > 0 else " (decrease)"
+        lines.append(f"- {c['metric']} {span}: {amounts}{c['formula']}{trend} {cites}")
     out = ""
     if lines:
-        out += "VERIFIED CALCULATIONS (computed in Python from cited tables; copy exactly, do not recompute):\n" + "\n".join(lines) + "\n"
+        out += "VERIFIED CALCULATIONS (computed in Python from cited tables; copy exactly, do not recompute, and describe direction as stated):\n" + "\n".join(lines) + "\n"
     if calc.get("missing"):
         out += ("NOT REPORTED IN THIS FILING: " + "; ".join(calc["missing"]) + ". Say so plainly, and do not estimate. "
                 f"Years reported: {', '.join(calc.get('available', [])) or 'none found'}.\n")

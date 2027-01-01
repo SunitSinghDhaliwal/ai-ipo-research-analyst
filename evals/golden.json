@@ -1,0 +1,55 @@
+{
+  "note": "Figures read by hand from the restated statements in each PDF (raw page text, not the app's table reader). 'page' is the PDF page.",
+  "figures": {
+    "hdbfs_ipo": {
+      "revenue": {"page": 78, "FY2025": 163002.8, "FY2024": 141711.2, "FY2023": 124028.8},
+      "pat": {"page": 78, "FY2025": 21759.2, "FY2024": 24608.4, "FY2023": 19593.5},
+      "total_assets": {"page": 77, "FY2025": 1086632.9, "FY2024": 925565.1, "FY2023": 700503.9},
+      "net_worth": {"page": 77, "FY2025": 158197.5, "FY2024": 137427.1, "FY2023": 114369.7}
+    },
+    "moel_ipo": {
+      "revenue": {"page": 86, "FY2026": 22115.37, "FY2025": 18832.99, "FY2024": 17449.01},
+      "total_income": {"page": 86, "FY2026": 22170.94, "FY2025": 18972.25, "FY2024": 17669.15},
+      "pbt": {"page": 86, "FY2026": 1166.22, "FY2025": 1172.84, "FY2024": 237.54},
+      "pat": {"page": 86, "FY2026": 862.22, "FY2025": 870.81, "FY2024": 173.52},
+      "total_assets": {"page": 85, "FY2026": 7987.96, "FY2025": 5721.99, "FY2024": 8307.70},
+      "net_worth": {"page": 85, "FY2026": 4661.87, "FY2025": 3798.97, "FY2024": 3008.91}
+    },
+    "jio_platforms_ipo": {
+      "revenue": {"page": 68, "FY2026": 1468853, "FY2025": 1282184, "FY2024": 1095581},
+      "total_income": {"page": 68, "FY2026": 1497591, "FY2025": 1293330, "FY2024": 1101754},
+      "pat": {"page": 68, "FY2026": 300491, "FY2025": 261090, "FY2024": 214232},
+      "total_assets": {"page": 67, "FY2026": 6155940, "FY2025": 5812338, "FY2024": 5395804}
+    }
+  },
+  "calculations": [
+    {"ipo": "hdbfs_ipo", "q": "What was the company's revenue and revenue growth?", "growth": ["revenue", "FY2024", "FY2025"]},
+    {"ipo": "hdbfs_ipo", "q": "What was the revenue growth from FY2025 to FY2026?", "missing": true},
+    {"ipo": "hdbfs_ipo", "q": "How did profit after tax change from FY2024 to FY2025?", "growth": ["pat", "FY2024", "FY2025"]},
+    {"ipo": "hdbfs_ipo", "q": "What was the PAT margin in FY2025?", "margin": ["pat", "FY2025"]},
+    {"ipo": "hdbfs_ipo", "q": "What was the profit growth from FY2025 to FY2027?", "missing": true},
+    {"ipo": "moel_ipo", "q": "What was the company's revenue and revenue growth?", "growth": ["revenue", "FY2025", "FY2026"]},
+    {"ipo": "moel_ipo", "q": "How did profit after tax change from FY2025 to FY2026?", "growth": ["pat", "FY2025", "FY2026"]},
+    {"ipo": "moel_ipo", "q": "What was the revenue growth from FY2026 to FY2027?", "missing": true},
+    {"ipo": "moel_ipo", "q": "What was the PAT margin in FY2026?", "margin": ["pat", "FY2026"]},
+    {"ipo": "jio_platforms_ipo", "q": "What was the company's revenue and revenue growth?", "growth": ["revenue", "FY2025", "FY2026"]},
+    {"ipo": "jio_platforms_ipo", "q": "What was the revenue growth from FY2024 to FY2025?", "growth": ["revenue", "FY2024", "FY2025"]},
+    {"ipo": "jio_platforms_ipo", "q": "What was the revenue growth from FY2026 to FY2027?", "missing": true}
+  ],
+  "answers": [
+    {"ipo": "hdbfs_ipo", "q": "What was the company's revenue and revenue growth?", "expect": ["163,002.8", "15.02"]},
+    {"ipo": "hdbfs_ipo", "q": "Did profit after tax rise or fall in the latest year, and by how much?", "expect": ["11.58"]},
+    {"ipo": "hdbfs_ipo", "q": "What was the revenue growth from FY2025 to FY2026?", "refuse": true},
+    {"ipo": "hdbfs_ipo", "q": "What were total assets in FY2025?", "expect": ["1,086,632.9"]},
+    {"ipo": "hdbfs_ipo", "q": "What is the size of the offer for sale by HDFC Bank?", "expect": ["100,000"]},
+    {"ipo": "hdbfs_ipo", "q": "What were Gross Stage 3 loans as a percentage of total gross loans as at March 31, 2025?", "expect": ["2.26"]},
+    {"ipo": "hdbfs_ipo", "q": "What will the listing day gain be?", "refuse": true},
+    {"ipo": "hdbfs_ipo", "q": "What is the company's cryptocurrency exposure?", "refuse": true},
+    {"ipo": "moel_ipo", "q": "What was the company's revenue and revenue growth?", "expect": ["22,115.37", "17.43"]},
+    {"ipo": "moel_ipo", "q": "How did profit after tax change from FY2025 to FY2026?", "expect": ["862.22", "870.81"]},
+    {"ipo": "moel_ipo", "q": "Where is the registered office of the company located?", "expect": ["Dhule"]},
+    {"ipo": "moel_ipo", "q": "What indirect tax litigation is outstanding against the company?", "expect": ["16.79"]},
+    {"ipo": "moel_ipo", "q": "What was the revenue growth from FY2026 to FY2027?", "refuse": true},
+    {"ipo": "moel_ipo", "q": "Who is the company's celebrity brand ambassador?", "refuse": true}
+  ]
+}

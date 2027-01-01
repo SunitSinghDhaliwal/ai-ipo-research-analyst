@@ -1,0 +1,347 @@
+{
+  "commit": "dd5cb71",
+  "summary": {
+    "total": 42,
+    "correct": 42,
+    "not_found": 0,
+    "wrong": 0
+  },
+  "rows": [
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 163002.8,
+      "got": 163002.8,
+      "result": "correct"
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 141711.2,
+      "got": 141711.2,
+      "result": "correct"
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "revenue",
+      "year": "FY2023",
+      "want": 124028.8,
+      "got": 124028.8,
+      "result": "correct"
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 21759.2,
+      "got": 21759.2,
+      "result": "correct"
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 24608.4,
+      "got": 24608.4,
+      "result": "correct"
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "pat",
+      "year": "FY2023",
+      "want": 19593.5,
+      "got": 19593.5,
+      "result": "correct"
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 1086632.9,
+      "got": 1086632.9,
+      "result": "correct"
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 925565.1,
+      "got": 925565.1,
+      "result": "correct"
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "total_assets",
+      "year": "FY2023",
+      "want": 700503.9,
+      "got": 700503.9,
+      "result": "correct"
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "net_worth",
+      "year": "FY2025",
+      "want": 158197.5,
+      "got": 158197.5,
+      "result": "correct"
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "net_worth",
+      "year": "FY2024",
+      "want": 137427.1,
+      "got": 137427.1,
+      "result": "correct"
+    },
+    {
+      "ipo": "hdbfs_ipo",
+      "metric": "net_worth",
+      "year": "FY2023",
+      "want": 114369.7,
+      "got": 114369.7,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 22115.37,
+      "got": 22115.37,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 18832.99,
+      "got": 18832.99,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 17449.01,
+      "got": 17449.01,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 22170.94,
+      "got": 22170.94,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 18972.25,
+      "got": 18972.25,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 17669.15,
+      "got": 17669.15,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "pbt",
+      "year": "FY2026",
+      "want": 1166.22,
+      "got": 1166.22,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "pbt",
+      "year": "FY2025",
+      "want": 1172.84,
+      "got": 1172.84,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "pbt",
+      "year": "FY2024",
+      "want": 237.54,
+      "got": 237.54,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 862.22,
+      "got": 862.22,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 870.81,
+      "got": 870.81,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 173.52,
+      "got": 173.52,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 7987.96,
+      "got": 7987.96,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 5721.99,
+      "got": 5721.99,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 8307.7,
+      "got": 8307.7,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "net_worth",
+      "year": "FY2026",
+      "want": 4661.87,
+      "got": 4661.87,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "net_worth",
+      "year": "FY2025",
+      "want": 3798.97,
+      "got": 3798.97,
+      "result": "correct"
+    },
+    {
+      "ipo": "moel_ipo",
+      "metric": "net_worth",
+      "year": "FY2024",
+      "want": 3008.91,
+      "got": 3008.91,
+      "result": "correct"
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "metric": "revenue",
+      "year": "FY2026",
+      "want": 1468853,
+      "got": 1468853.0,
+      "result": "correct"
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "metric": "revenue",
+      "year": "FY2025",
+      "want": 1282184,
+      "got": 1282184.0,
+      "result": "correct"
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "metric": "revenue",
+      "year": "FY2024",
+      "want": 1095581,
+      "got": 1095581.0,
+      "result": "correct"
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "metric": "total_income",
+      "year": "FY2026",
+      "want": 1497591,
+      "got": 1497591.0,
+      "result": "correct"
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "metric": "total_income",
+      "year": "FY2025",
+      "want": 1293330,
+      "got": 1293330.0,
+      "result": "correct"
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "metric": "total_income",
+      "year": "FY2024",
+      "want": 1101754,
+      "got": 1101754.0,
+      "result": "correct"
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "metric": "pat",
+      "year": "FY2026",
+      "want": 300491,
+      "got": 300491.0,
+      "result": "correct"
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "metric": "pat",
+      "year": "FY2025",
+      "want": 261090,
+      "got": 261090.0,
+      "result": "correct"
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "metric": "pat",
+      "year": "FY2024",
+      "want": 214232,
+      "got": 214232.0,
+      "result": "correct"
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "metric": "total_assets",
+      "year": "FY2026",
+      "want": 6155940,
+      "got": 6155940.0,
+      "result": "correct"
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "metric": "total_assets",
+      "year": "FY2025",
+      "want": 5812338,
+      "got": 5812338.0,
+      "result": "correct"
+    },
+    {
+      "ipo": "jio_platforms_ipo",
+      "metric": "total_assets",
+      "year": "FY2024",
+      "want": 5395804,
+      "got": 5395804.0,
+      "result": "correct"
+    }
+  ]
+}
