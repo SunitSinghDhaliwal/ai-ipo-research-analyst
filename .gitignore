@@ -32,3 +32,5 @@ data/raw/
 # (Can be rebuilt from data/processed anytime using: python scripts/build_vectorstore.py)
 data/vectorstore/*
 !data/vectorstore/.gitkeep
+# Private notes
+*.local.md

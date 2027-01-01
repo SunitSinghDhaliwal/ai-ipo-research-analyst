@@ -20,7 +20,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from ipo_core.facts import compute, fact_sources, load_facts, prompt_block
+from ipo_core.facts import compute, concepts_in_query, fact_sources, load_facts, prompt_block
 from ipo_core.filing_diff import cached_comparison, comparison_calculation, comparison_prompt
 from ipo_core.verify import verify_answer
 
@@ -610,7 +610,8 @@ async def research(req: ResearchRequest):
         # Financial questions: LLM extracts figures, Python does ALL the arithmetic
         calculation = None
         calc_block = ""
-        if (route in ("financial", "summary") or target == "comparative") and context_text:
+        asks_for_figures = route == "financial" or (route == "general" and bool(concepts_in_query(query)))
+        if (asks_for_figures or route == "summary" or target == "comparative") and context_text:
             # Figures come from the filing's own tables, cross-checked in ipo_core. The model is only
             # asked to extract numbers when the question is about a metric that is not covered there.
             processed = _processed_dir()

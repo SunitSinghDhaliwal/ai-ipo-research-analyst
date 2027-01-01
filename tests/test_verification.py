@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "api"))
 
 from ipo_core.facts import compute, load_facts
-from ipo_core.filing_diff import cached_comparison
+from ipo_core.filing_diff import cached_comparison, comparison_prompt
 from ipo_core.verify import material_numbers, verify_answer
 
 PROCESSED = ROOT / "data" / "processed"
@@ -26,7 +26,7 @@ class TestVerifier(unittest.TestCase):
         self.assertEqual((r["status"], r["numbers_verified"], r["citations_valid"]), ("verified", 1, 1))
 
     def test_all_citation_styles(self):
-        for c in ("[Source: hdbfs_rhp_p44_t1, Page 44]", "【hdbfs_rhp_p44_t1, Page 44】", "[Source: Page 44, hdbfs_rhp_p44_t1]"):
+        for c in ("[Source: hdbfs_rhp_p44_t1, Page 44]", "【hdbfs_rhp_p44_t1, Page 44】", "[Source: Page 44, hdbfs_rhp_p44_t1]", "【hdbfs_rhp_p44_t1】"):
             self.assertEqual(self.check(f"Profit 21,759.2 {c}")["citations_valid"], 1, c)
 
     def test_invented_number(self):
@@ -45,6 +45,12 @@ class TestVerifier(unittest.TestCase):
 
     def test_years_and_dates_are_not_figures(self):
         self.assertEqual(material_numbers("In FY2025, on March 31, 2025 and Fiscal 2024, 3 risks"), [])
+
+    def test_formula_constant_and_page_lists_are_not_figures(self):
+        self.assertEqual(material_numbers("(24,137.1 / 1,068,775.8) × 100, see pages 305, 53 and 278"), ["24,137.1", "1,068,775.8"])
+
+    def test_model_doing_its_own_arithmetic_is_flagged(self):
+        self.assertEqual(self.types("Profit fell by 2,849.2 million [hdbfs_rhp_p44_t1, Page 44]."), ["unsupported_number"])
 
     def test_python_results_count_as_evidence(self):
         calc = compute("revenue growth", load_facts(PROCESSED, "hdbfs_ipo"))
@@ -67,6 +73,13 @@ class TestFilingComparison(unittest.TestCase):
 
     def test_nothing_restated_between_filings(self):
         self.assertFalse([f for f in self.c["figures"] if f["kind"] == "changed"])
+
+    def test_prior_year_is_never_presented_as_the_draft_figure(self):
+        text = comparison_prompt(PROCESSED, "hdbfs_ipo")
+        self.assertIn("Revenue from operations: FY2024 141,711.2, FY2025 163,002.8", text)
+        self.assertIn("NOT differences between the DRHP and the RHP", text)
+        self.assertIn("18 headline figures identical, 0 restated", text)
+        self.assertIn("reported results, not projections", text)
 
     def test_single_filing_has_no_comparison(self):
         self.assertIsNone(cached_comparison(PROCESSED, "moel_ipo"))

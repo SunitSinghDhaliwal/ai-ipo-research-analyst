@@ -198,12 +198,22 @@ def comparison_prompt(processed_dir: Optional[Path], ipo_id: str) -> str:
         return ""
     r = c["risk_factors"]
     out = ["RULE-BASED DRHP vs RHP COMPARISON (computed in Python; treat as fact and copy figures exactly):"]
-    for f in c["figures"]:
-        if f["kind"] == "new_year" and f["yoy_pct"] is not None:
-            b, p = f["rhp"], f["prior"]
-            out.append(f"- New in RHP: {f['metric']} {f['period']} {b['value']:,} {b['unit']} ({f['yoy_pct']:+}% vs {p['value']:,}) [{b['source_id']}, Page {b['page']}]")
-        elif f["kind"] == "changed":
-            out.append(f"- Restated: {f['metric']} {f['period']} {f['drhp']['value']:,} -> {f['rhp']['value']:,} {f['rhp']['unit']}")
+    fresh = [f for f in c["figures"] if f["kind"] == "new_year" and f["yoy_pct"] is not None]
+    same = [f for f in c["figures"] if f["kind"] == "unchanged"]
+    changed = [f for f in c["figures"] if f["kind"] == "changed"]
+    if same:
+        years = ", ".join(sorted({f["period"] for f in same}))
+        out.append(f"- Years reported in both filings ({years}): {len(same)} headline figures identical, {len(changed)} restated")
+    for f in changed:
+        out.append(f"- Restated: {f['metric']} {f['period']}: DRHP {f['drhp']['value']:,}, RHP {f['rhp']['value']:,} {f['rhp']['unit']}")
+    if fresh:
+        year, before = fresh[0]["period"], fresh[0]["prior_period"]
+        out.append(f"- {year} is new: the DRHP did not report full-year {year}. The percentages below are growth from {before} to {year}, "
+                   f"both taken from the RHP. They are NOT differences between the DRHP and the RHP, so label columns "
+                   f"'{before}' and '{year}', never 'DRHP' and 'RHP'. {year} figures are reported results, not projections or forecasts.")
+    for f in fresh:
+        b, p = f["rhp"], f["prior"]
+        out.append(f"  - {f['metric']}: {f['prior_period']} {p['value']:,}, {f['period']} {b['value']:,} {b['unit']} ({f['yoy_pct']:+}%) [{b['source_id']}, Page {b['page']}]")
     out.append(f"- Risk factors: {r['drhp_count']} in DRHP, {r['rhp_count']} in RHP")
     for a in r["added"]:
         how = f"split out of DRHP risk {a['closest']['number']}" if a["related"] else "new"

@@ -897,7 +897,7 @@ FINANCIAL_USER_TEMPLATE = """RESEARCH QUERY:
 
 {calculation_injection}
 
-RETRIEVED DRHP FINANCIAL CONTEXT:
+RETRIEVED FINANCIAL CONTEXT:
 {context}
 
 Please provide your rigorous, cited financial analysis following the instructions above.
@@ -1025,7 +1025,7 @@ def run_financial_agent(
                 f"- Absolute Change: {calc_info['absolute_change']:+,.2f} {calc_info['unit']}\n"
                 f"- Percentage Growth: {calc_info['formatted_growth']}\n"
                 f"- Formula: {calc_info['formula']}\n"
-                "State explicitly: 'The calculation is derived from the cited DRHP values.'\n"
+                "State explicitly: 'The calculation is derived from the cited filing values.'\n"
             )
         elif tool_type == "calculate_margin":
             calc_injection = (
@@ -1036,7 +1036,7 @@ def run_financial_agent(
                 f"- {calc_info['denominator_name']}: {calc_info['denominator']:,.2f} {calc_info['unit']} [{calc_info.get('denominator_source', 'DRHP')}]\n"
                 f"- Calculated Margin: {calc_info['formatted_margin']}\n"
                 f"- Formula: {calc_info['formula']}\n"
-                "State explicitly: 'The calculation is derived from the cited DRHP values.'\n"
+                "State explicitly: 'The calculation is derived from the cited filing values.'\n"
             )
         elif tool_type == "calculate_ratio":
             calc_injection = (
@@ -1048,14 +1048,14 @@ def run_financial_agent(
                 f"  - {calc_info['denominator_name']}: {calc_info['denominator']:,.2f} {calc_info['unit']} [{calc_info.get('denominator_source', 'DRHP')}]\n"
                 f"- Calculated Ratio: {calc_info['formatted_ratio']}\n"
                 f"- Formula: {calc_info['formula']}\n"
-                "State explicitly: 'The calculation is derived from the cited DRHP values.'\n"
+                "State explicitly: 'The calculation is derived from the cited filing values.'\n"
             )
         elif tool_type == "compare_financial_years":
             calc_injection = (
                 "DETERMINISTIC PYTHON CALCULATION (Use these exact computed figures):\n"
                 f"- Metric: {calc_info['metric']}\n"
                 f"{calc_info['summary']}\n"
-                "State explicitly: 'The calculation is derived from the cited DRHP values.'\n"
+                "State explicitly: 'The calculation is derived from the cited filing values.'\n"
             )
         elif tool_type == "single_metric":
             calc_injection = (

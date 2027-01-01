@@ -18,10 +18,10 @@ _QUERY_TERMS = [
     ("pbt", r"profit before tax|\bpbt\b"),
     ("net_interest_income", r"net interest income|\bnii\b"),
     ("total_income", r"total income"),
-    ("revenue", r"revenue|sales|turnover|top[- ]?line"),
+    ("revenue", r"revenue|\bsales\b|turnover|top[- ]?line"),
     ("pat", r"profit(?! before)|\bpat\b|net income|earnings|bottom[- ]?line"),
     ("debt", r"debt|borrowings?|leverage"),
-    ("net_worth", r"net worth|equity(?! shares)"),
+    ("net_worth", r"net worth|total equity|debt[- ]to[- ]equity"),
     ("total_assets", r"total assets"),
     ("gross_loans", r"gross loans|loan book"),
 ]

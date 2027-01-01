@@ -1,101 +1,76 @@
 # IPO Research Agent
 
-[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Visit_App-blue?style=for-the-badge)](https://ai-ipo-research-analyst.vercel.app/)
-[![Tests](https://img.shields.io/badge/tests-62%2F62%20passing-brightgreen)](#running-test-suite)
-[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688)](https://fastapi.tiangolo.com/)
-[![LangGraph](https://img.shields.io/badge/orchestration-LangGraph-orange)](https://github.com/langchain-ai/langgraph)
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?logo=vercel)](https://ai-ipo-research-analyst.vercel.app/)
+Answers questions about Indian IPO prospectuses, checks every figure and citation against the filing, and shows what changed between a company's draft (DRHP) and final (RHP).
 
-> **🌐 [Try the Live App → ai-ipo-research-analyst.vercel.app](https://ai-ipo-research-analyst.vercel.app/)**
+**[Try the live app](https://ai-ipo-research-analyst.vercel.app/)** · [Product case study](docs/PRODUCT.md) · [Engineering notes](docs/ENGINEERING.md)
 
-An **Agentic RAG system** designed for Indian IPO prospectuses (Draft Red Herring Prospectus [DRHP] and Red Herring Prospectus [RHP]). Features **page-cited evidence attribution**, **deterministic financial calculation tools**, **domain-specialized LangGraph agents**, **version-aware comparative analysis**, and **100% cross-IPO tenant isolation**.
+## Why
 
----
+A prospectus runs to 500–750 pages, and a second version arrives shortly before the issue opens. Chatbots can read it, but one wrong figure in a research note costs more than the time saved. This project is built around one question: can an analyst rely on the answer without redoing the work?
 
-## Key Highlights & Benchmark Results
+## What it does
 
-* **Two-Stage Hybrid Retrieval**: Combines dense semantic search (**ChromaDB** with `BAAI/bge-base-en-v1.5`), sparse lexical search (**BM25Okapi**), **Reciprocal Rank Fusion (RRF)**, and **Cross-Encoder Reranking** (`BAAI/bge-reranker-base`).
-  * Evaluated on a hand-labelled set of **16 queries** over the MOEL DRHP (`data/corrected_benchmark_results.json`):
+- **Checks its own answers.** After the model writes, rule-based code confirms each figure appears in the source cited beside it and each citation points to a real page. Anything that fails is listed above the answer.
+- **Keeps the model away from arithmetic.** Headline figures are read from the filing's tables, cross-checked across them, and growth and margins are calculated in Python with the formula shown.
+- **Compares draft and final.** New, dropped and re-ranked risk factors, newly reported years and restated figures, with no AI model involved.
+- **Says when something isn't there.** Ask for a year the filing doesn't report and it tells you which years it does.
 
-    | Method | Hit@5 | Hit@10 |
-    |---|---|---|
-    | BM25 only | 50.0% (8/16) | 68.8% (11/16) |
-    | Dense only (Chroma) | 68.8% (11/16) | 100% (16/16) |
-    | Hybrid (BM25 + Dense, RRF) | **75.0% (12/16)** | 87.5% (14/16) |
-    | Hybrid + Cross-Encoder Rerank | 62.5% (10/16) | **100% (16/16)** |
+For HDB Financial Services, the comparison shows that the final prospectus opens with a risk that was part of risk 5 in the draft: the promoter may have to cut its stake below 20%.
 
-  * Hybrid RRF gives the best top-5 hit rate; adding the reranker gives the best top-10 recall but lowered Hit@5 on this small set. The set is small and single-company, so treat these as directional.
-* **Deterministic Financial Calculations (no LLM arithmetic)**: the LLM only extracts reported figures with their page citations; YoY growth, margins and ratios are computed in Python with the formula shown. (Extraction itself can still be wrong, so every figure stays linked to its source page.)
-* **LangGraph Multi-Agent Architecture**: 100.0% classification accuracy on a hand-written 18-query routing benchmark spanning Financial, Risk, Litigation, Related-Party, and Executive Summary domains.
-* **Comparative Version Scoping (DRHP vs. RHP)**: Dual-partition retrieval identifies balance sheet changes, business risk evolutions, and regulatory disclosures between draft and final filings.
-* **100% Cross-IPO Tenant Isolation**: Zero cross-contamination across 10,000+ indexed chunks between distinct IPO entities (e.g. HDB Financial Services vs. Maharashtra Oil Extractions).
-* **Safe Refusal Guardrails**: Refuses speculative questions on unfiled prospectus versions (e.g., MOEL RHP).
-* **Production Reliability**: **62/62 passing unit and integration tests**.
+## Results
 
----
+Run them yourself with [`evals/run.py`](evals/run.py). Full outputs are in [`evals/results`](evals/results).
 
-## Project Architecture
-
-```
-User Query (via Web UI / REST API)
-           │
-           ▼
-┌───────────────────────────────────────────────┐
-│              FastAPI Server                   │
-└──────────────────────┬────────────────────────┘
-                       │
-                       ▼
-┌───────────────────────────────────────────────┐
-│        LangGraph State Router (100% Acc)      │
-└──────┬──────────┬──────────┬──────────┬───────┘
-       │          │          │          │
-       ▼          ▼          ▼          ▼
-┌───────────┐┌──────────┐┌──────────┐┌──────────────┐
-│ Financial ││   Risk   ││Litigation││Related-Party │
-│   Agent   ││  Agent   ││  Agent   ││    Agent     │
-└─────┬─────┘└────┬─────┘└────┬─────┘└──────┬───────┘
-      │           │           │             │
-      │   ┌───────┴───────────┴─────────┐   │
-      │   │  Hybrid Dense-Sparse Engine │   │
-      │   │  (BM25 + Chroma + Reranker) │   │
-      │   └─────────────────────────────┘   │
-      ▼                                     ▼
-┌───────────────────────────┐ ┌─────────────────────┐
-│  Deterministic Calculator │ │  Page Attribution   │
-│   (YoY, Margins, Ratios)  │ │  [Doc ID, Page X]   │
-└───────────────────────────┘ └─────────────────────┘
-```
-
----
-
-## Live Demo vs. Full Pipeline
-
-The [live demo](https://ai-ipo-research-analyst.vercel.app/) runs a **lightweight serverless version** (`api/index.py`) so it fits inside Vercel's 250MB function limit:
-
-| | Live demo (Vercel) | Full pipeline (`server.py` / Docker) |
+| Benchmark | Before | Now |
 |---|---|---|
-| Routing | Keyword router | LangGraph LLM router + specialised agents |
-| Retrieval | BM25 over text chunks **and** a separate table store, with section boosting | BM25 + ChromaDB dense search, RRF, cross-encoder reranking |
-| DRHP vs RHP | Version-scoped retrieval; comparative mode pulls evidence from both filings | Same |
-| Calculations | LLM extracts figures → Python computes growth | Deterministic financial calculator agent |
-| Page-cited excerpts & refusals | Yes | Yes |
-| Upload new prospectus | Not available (needs a persistent index) | Yes |
+| Growth and margin questions computed correctly | 4 of 12 | **12 of 12** |
+| Unreported years answered with an invented "0.00%" | 4 of 4 | **0 of 4** |
+| Headline figures matching a hand-read reference set | – | **42 of 42** |
+| Full answers correct, including 5 that should be refused | – | **14 of 14** |
 
-Set `BACKEND_URL` in Vercel to proxy the live UI to a container running the full pipeline.
+| Search method (16 questions, right page found) | Top 5 | Top 10 |
+|---|---|---|
+| Keyword only | 9 | 13 |
+| Semantic only | 14 | 16 |
+| Hybrid | 13 | 15 |
+| Hybrid + reranker | 13 | 16 |
 
-## Online Deployment
+Semantic search alone does as well as the hybrid here, so the added complexity hasn't yet earned its place on this set.
+
+**Read these with care.** The sets are small, cover three filings used during development, and were written with known failures in mind. They guard against regressions. They don't prove accuracy on unseen filings.
+
+## How it works
+
+```
+question ─► router ─► specialist agent ─► retrieval
+                           │
+                           ├─► figures and calculations   (Python, from the filing's tables)
+                           ├─► draft vs final comparison  (Python)
+                           ▼
+                     language model writes the answer
+                           ▼
+                     figures and citations verified  (Python)
+```
+
+| | Live demo (Vercel) | Full version (`server.py` or Docker) |
+|---|---|---|
+| Figures, comparison, verification | Same code: [`api/ipo_core`](api/ipo_core) | Same code |
+| Routing | Keywords | LangGraph with a model-based router and specialist agents |
+| Search | Keyword (BM25) | Keyword + semantic (ChromaDB) + reranker |
+| Upload a prospectus, open the PDF at the cited page | No | Yes |
+
+## Deploy
 
 ### 1. Deploy Frontend & Serverless API to Vercel
 
 This repository includes a native `vercel.json` and a lightweight serverless handler in [`api/index.py`](api/index.py) designed to run inside Vercel's 250MB serverless limit:
 
-1. Push this repository to your GitHub account (see [GitHub Setup](#github-setup) below).
+1. Push this repository to your GitHub account.
 2. Go to [Vercel Dashboard](https://vercel.com/new) and click **Add New Project** -> **Import Git Repository**.
 3. In **Environment Variables**, add:
    * `GROQ_API_KEY`: Your Groq Cloud API key ([console.groq.com/keys](https://console.groq.com/keys))
    * `GROQ_MODEL`: `openai/gpt-oss-120b` or `llama-3.3-70b-versatile`
-4. Click **Deploy**. Your IPO Research Agent UI and Serverless API will be live instantly!
+4. Click **Deploy**. 
 
 *(Optional: To connect the Vercel frontend to a dedicated heavy GPU/CPU container running the full PyTorch + BGE Reranker + ChromaDB pipeline, set the `BACKEND_URL` environment variable in Vercel to your container URL).*
 
@@ -126,7 +101,7 @@ On **Render** or **Railway**:
 ### 1. Clone & Set Up Environment
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/ai-ipo-research-analyst.git
+git clone https://github.com/SunitSinghDhaliwal/ai-ipo-research-analyst.git
 cd ai-ipo-research-analyst
 
 python3 -m venv .venv
@@ -156,7 +131,7 @@ GROQ_MAX_TOKENS=2048
 Rebuild or verify the Chroma vector store from the pre-processed filings:
 
 ```bash
-python scripts/build_vectorstore.py
+python scripts/build_vectorstore.py   # resumes if interrupted
 ```
 
 ### 4. Launch Application
@@ -169,35 +144,25 @@ Navigate to [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
 
 ---
 
-## Running Test Suite
-
-Run the complete test suite:
+## Tests and benchmarks
 
 ```bash
-python -m unittest discover tests
+python -m unittest discover tests      # 91 tests; needs the vector index
+python evals/run.py figures            # seconds, offline
+python evals/run.py calculations       # about 3 minutes, offline
+python evals/run.py retrieval          # about 2 minutes, offline
+python scripts/serve_lite.py           # the Vercel version on localhost:8001
+python evals/run.py answers            # needs the server above and a Groq key
 ```
 
-Expected baseline: **62/62 tests passing (100% OK)**.
+The dependency-free tests and the figures benchmark run on every push.
 
----
+## Limits
 
-## Example Demo Queries
-
-### HDB Financial Services Limited
-* **Financials**: `What was HDB Financial Services' revenue and revenue growth?`
-* **Risks**: `What are the major risks associated with HDB Financial Services?`
-* **Litigation**: `What litigation is currently disclosed?`
-* **Comparative (DRHP vs. RHP)**: `What changed between the DRHP and RHP?`
-* **Executive Summary**: `Give me a complete research summary of HDB Financial Services.`
-
-### Maharashtra Oil Extractions Limited
-* **Financials**: `What was the company's revenue and revenue growth?`
-* **Risks**: `What are the major risks associated with the company?`
-* **Litigation**: `What litigation is currently disclosed?`
-* **Missing Filing Refusal**: Select scope **RHP** or **Comparative** to verify safe refusal (MOEL has only filed a DRHP).
-
----
+- Not investment advice. It reports what filings say and gives no ratings.
+- Verification covers figures and citations, not whether the wording around them is right.
+- There is no login or rate limiting, so add both before exposing uploads.
 
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
+MIT. See [LICENSE](LICENSE).

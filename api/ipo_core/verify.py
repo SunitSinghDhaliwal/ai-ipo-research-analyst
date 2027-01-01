@@ -12,6 +12,8 @@ import re
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 CITATION = re.compile(r"[\[【](?:source:\s*)?([^\[\]【】]*?\bpage:?\s*\d+[^\[\]【】]*)[\]】]", re.I)
+_BARE_ID = r"[A-Za-z]\w*_p\d+_(?:c|tx?)\d+"  # some models cite the source ID without a page
+CITATION = re.compile(CITATION.pattern + rf"|[\[【](?:source:\s*)?({_BARE_ID}(?:\s*[,;]\s*{_BARE_ID})*)\s*[\]】]", re.I)
 _PAIR = re.compile(r"([A-Za-z][\w\-]*_[\w\-]+)\s*,?\s*(?:page:?\s*(\d+))?", re.I)
 _NUMBER = re.compile(r"(?<![\w.])\(?[-+−]?\d[\d,]*(?:\.\d+)?\)?\s*%?")
 _SCALES = (1, 10, 0.1, 100, 0.01, 1000, 0.001)  # million <-> crore / lakh / billion
@@ -35,6 +37,8 @@ def material_numbers(text: str) -> List[str]:
                   r"\s+\d{1,2}(?:,\s*\d{4})?", " ", text, flags=re.I)
     text = re.sub(r"\b(?:fy|fiscal)\s*'?\d{2,4}(?:\s*[-–]\s*\d{2,4})?", " ", text, flags=re.I)
     text = re.sub(r"(?m)^\s*(?:\d{1,2}[.)]|#+)\s", " ", text)
+    text = re.sub(r"\bpages?\s*:?\s*\d+(?:\s*(?:,|and|&|[-–‑])\s*\d+)*", " ", text, flags=re.I)
+    text = re.sub(r"[×x*]\s*100\b(?!\s*%)", " ", text)  # the constant in a percentage formula
     found = []
     for m in _NUMBER.finditer(text):
         tok = m.group().strip()
@@ -79,7 +83,8 @@ def _flatten(obj: Any) -> Set[float]:
 
 def parse_citations(text: str) -> List[Tuple[str, Optional[int]]]:
     out = []
-    for block in CITATION.findall(text or ""):
+    for found in CITATION.findall(text or ""):
+        block = found[0] or found[1]
         pages = re.findall(r"page:?\s*(\d+)", block, re.I)
         pairs = _PAIR.findall(block)
         for i, (sid, page) in enumerate(pairs):
