@@ -128,6 +128,13 @@ class TestOwnFilings(unittest.TestCase):
             self.assertIn("77.77%", d["answer"])
             self.assertTrue(d["verification"]["issues"])
 
+    def test_naming_both_filings_compares_them_whatever_the_scope(self):
+        r, sent = self.ask(query="What changed between the DRHP and RHP?", document_target="latest", filings=[self.draft, self.final])
+        self.assertEqual(r.json()["document_target"], "comparative")
+        self.assertTrue("RULE-BASED DRHP vs RHP COMPARISON" in sent["messages"][1]["content"])
+        r, _ = self.ask(query="What was the revenue growth in the RHP?", document_target="latest", filings=[self.draft, self.final])
+        self.assertEqual(r.json()["document_target"], "latest")
+
     def test_missing_filing_is_refused_without_ai(self):
         r, sent = self.ask(query="What changed?", document_target="comparative", filings=[self.final])
         self.assertIn("no DRHP", r.json()["answer"])

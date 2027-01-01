@@ -572,10 +572,16 @@ async def research(req: ResearchRequest, request: Request):
     return await run_in_threadpool(answer_question, query, ipo_id, target, bundled_corpus())
 
 
+# "What changed between the DRHP and RHP?" needs both filings, whatever scope is selected
+_NAMES_BOTH = re.compile(r"(?=.*(?:\bdrhp\b|\bdraft\b))(?=.*(?:\brhp\b|\bfinal\b))", re.I | re.S)
+
+
 def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> ResearchResponse:
     """One grounded answer from the bundled filings or from a visitor's own."""
     company_name = source.names.get(ipo_id, ipo_id)
     filed = source.filed(ipo_id)
+    if target == "latest" and {"DRHP", "RHP"} <= filed and _NAMES_BOTH.search(query):
+        target = "comparative"
     needed = {"comparative": {"DRHP", "RHP"}, "rhp": {"RHP"}, "drhp": {"DRHP"}}.get(target, set())
     if needed - filed:
         missing = " and ".join(sorted(needed - filed))

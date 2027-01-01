@@ -152,7 +152,7 @@ Navigate to [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
 ## Tests and benchmarks
 
 ```bash
-python -m unittest discover tests      # 161 tests; needs the vector index
+python -m unittest discover tests      # 162 tests; needs the vector index
 python evals/run.py figures            # seconds, offline
 python evals/run.py unseen --pdfs DIR  # about 1 minute; PDF links are in evals/unseen.json
 python evals/run.py calculations       # about 3 minutes, offline

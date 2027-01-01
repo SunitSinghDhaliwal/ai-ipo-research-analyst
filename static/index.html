@@ -1470,12 +1470,16 @@
       try {
         const asked = state.currentCompanyId;
         const own = isOwn(asked);
+        // A question that names both filings needs both, whatever scope is selected
+        const filed = (state.companies.find(c => c.ipo_id === asked) || {}).available_docs || [];
+        const namesBoth = /\b(drhp|draft)\b/i.test(query) && /\b(rhp|final)\b/i.test(query);
+        const scope = state.currentScope === "latest" && namesBoth && filed.includes("DRHP") && filed.includes("RHP") ? "comparative" : state.currentScope;
         const response = own
-          ? await sendOwn("/api/own/research", asked, state.currentScope, { query, document_target: state.currentScope })
+          ? await sendOwn("/api/own/research", asked, scope, { query, document_target: scope })
           : await fetch("/api/research", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ query, ipo_id: asked, document_target: state.currentScope })
+              body: JSON.stringify({ query, ipo_id: asked, document_target: scope })
             });
 
         const data = await response.json().catch(() => ({}));
