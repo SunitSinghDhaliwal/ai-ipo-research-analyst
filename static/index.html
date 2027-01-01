@@ -1640,7 +1640,7 @@
 
     function renderCompare(c, body) {
       const r = c.risk_factors;
-      const num = (f) => f ? f.value.toLocaleString("en-IN") : "–";
+      const num = (f) => f ? f.value.toLocaleString("en-US", { minimumFractionDigits: 1 }) : "–";
       const fresh = c.figures.filter(f => f.kind === "new_year");
       const changed = c.figures.filter(f => f.kind === "changed");
       const same = c.figures.filter(f => f.kind === "unchanged").length;

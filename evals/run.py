@@ -102,7 +102,7 @@ def retrieval(_):
     ranks = {m: [] for m in ("keyword", "semantic", "hybrid", "hybrid + reranker")}
     for case in data:
         q, want = case["query"], {pages[i] for i in case["expected_ids"]}
-        dense = h.vector_store.similarity_search_with_score(q, k=20, filter={"$and": [{k: v} for k, v in flt.items()]})
+        dense = h.vector_store.similarity_search_with_score(q, k=20, filter=h.chroma_filter(flt))
         sparse = bm25_search(q, h.bm25, h.documents, 20, flt)
         found = {
             "keyword": [r["document"]["metadata"]["page"] for r in sparse[:10]],

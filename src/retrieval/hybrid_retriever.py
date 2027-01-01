@@ -154,6 +154,14 @@ def resolve_document_filter(document_target="latest", metadata_filter=None, ipo_
     return merged
 
 
+def chroma_filter(metadata_filter):
+    """Chroma rejects a filter with several keys unless they are wrapped in $and."""
+    if not metadata_filter:
+        return None
+    clauses = [{k: v} for k, v in metadata_filter.items()]
+    return clauses[0] if len(clauses) == 1 else {"$and": clauses}
+
+
 def index_health():
     """
     Chunks on disk vs vectors in Chroma, per company. A company missing from the
@@ -219,7 +227,7 @@ def hybrid_search(
         vector_results = vector_store.similarity_search_with_score(
             query,
             k=v_k,
-            filter=effective_filter
+            filter=chroma_filter(effective_filter)
         )
     except Exception as e:
         print(f"WARNING: dense search failed, using keyword search only: {e}")

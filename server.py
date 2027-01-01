@@ -213,9 +213,16 @@ async def root():
     return FileResponse(index_file)
 
 
+_health_cache: Dict[str, Any] = {}
+
+
 @app.get("/api/health")
 def health():
-    index = hybrid_retriever.index_health()
+    # Counting vectors takes a moment and health is polled, so reuse the result until the corpus changes
+    n = len(hybrid_retriever.documents)
+    if _health_cache.get("n") != n:
+        _health_cache.update(n=n, index=hybrid_retriever.index_health())
+    index = _health_cache["index"]
     return {
         "status": "healthy" if all(v["ok"] for v in index.values()) else "degraded",
         "index": index,
