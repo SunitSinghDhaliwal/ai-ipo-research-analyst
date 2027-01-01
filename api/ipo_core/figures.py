@@ -157,14 +157,16 @@ def row_label(row: List[Any]) -> str:
     return next((str(c).strip() for c in row[:3] if _filled(c) and re.search(r"[A-Za-z]{2}", str(c))), "")
 
 
+_FOR_YEAR = r"for the (?:period(?: fiscal)? year|year period|year|period)"
 _LABELS = [
     ("revenue", r"(total )?revenue from operations( net)?"),
     ("total_income", r"total (income|revenue)"),
     ("ebitda", r"ebitda"),
-    ("pbt", r"profit before tax( pbt)?"),
-    ("pat", r"(net )?profit (after tax( pat)?|for the (period( fiscal)? year|year period|year|period))"),
+    ("pbt", rf"profit before tax( pbt)?( {_FOR_YEAR})?"),
+    ("pat", rf"(net )?profit (after tax( pat)?( {_FOR_YEAR})?|{_FOR_YEAR}( after tax)?( pat)?)"),
     ("total_assets", r"total assets"),
-    ("net_worth", r"net worth|total equity"),
+    ("net_worth", r"net worth"),
+    ("total_equity", r"total equity"),
     ("debt", r"total borrowings?"),
     ("gross_loans", r"total gross loans"),
     ("net_interest_income", r"net interest income"),
@@ -172,7 +174,7 @@ _LABELS = [
 CONCEPT_NAMES = {
     "revenue": "Revenue from operations", "total_income": "Total income", "ebitda": "EBITDA",
     "pbt": "Profit before tax", "pat": "Profit after tax", "total_assets": "Total assets",
-    "net_worth": "Net worth", "debt": "Total borrowings", "gross_loans": "Total gross loans",
+    "net_worth": "Net worth", "total_equity": "Total equity", "debt": "Total borrowings", "gross_loans": "Total gross loans",
     "net_interest_income": "Net interest income",
 }
 
@@ -180,38 +182,71 @@ CONCEPT_NAMES = {
 def strict_concept(label: str) -> Optional[str]:
     """Whole-label match, so 'PAT margin' or 'Revenue from exports' never count as the headline metric."""
     s = re.sub(r"\((?:\d+|₹[^)]*|in ₹[^)]*)\)", " ", label or "")
+    s = re.sub(r"\([IVXivx]+(?:\s*[-–+]\s*[IVXivx]+)*(?:\s*=\s*[IVXivx]+)?\)|\([A-Za-z]\)", " ", s)  # row references
     s = re.sub(r"[^a-z ]", " ", s.lower())
+    if "profit" not in s:
+        s = re.sub(r"\bloss\b", "profit", s)  # "Restated (Loss) after tax"
     s = re.sub(r"\bloss\b|\brestated\b", " ", s)
     s = re.sub(r"\s+", " ", s).strip()
     s = re.sub(r" [a-i]$", "", s)
     return next((c for c, pat in _LABELS if re.fullmatch(pat, s)), None)
 
 
+def _in_millions(value: float, unit: str) -> float:
+    return value * {"lakh": 0.1, "crore": 10, "billion": 1000}.get(unit.replace("₹", "").strip(), 1)
+
+
+def _agrees(a: float, b: float) -> bool:
+    return abs(a - b) <= max(0.005 * abs(b), 0.06)
+
+
 def annual_figures(tables: List[Dict[str, Any]], default_unit: str) -> Dict[str, Dict[str, Dict[str, Any]]]:
     """
     {concept: {period: {value, unit, source_id, page, seen_in}}} for one filing.
-    The same figure is normally printed in several tables; the most repeated value wins.
+
+    The filing's own statements (table ids with "_st") are authoritative. Any table that contradicts
+    them more often than it agrees describes something else, such as a subsidiary, and is ignored whole.
+    For figures the statements don't carry, the most repeated value wins.
     """
-    votes: Dict[Tuple[str, str], List[Tuple[float, str, str, int]]] = {}
+    by_table: List[Tuple[bool, List[Tuple[Tuple[str, str], Tuple[float, str, str, int]]]]] = []
     for t in tables:
         rows = t.get("rows") or []
         periods, start = column_periods(rows)
         if not periods:
             continue
         unit = detect_unit(" ".join(str(c) for r in rows[:start + 1] for c in r if c)) or default_unit
+        entries = []
         for row in rows[start:]:
             concept = strict_concept(row_label(row))
             if not concept:
                 continue
             for period, value in row_values(row, periods).items():
-                votes.setdefault((concept, period), []).append((value, unit, t["table_id"], t["page"]))
+                entries.append(((concept, period), (value, unit, t["table_id"], t["page"])))
+        by_table.append((bool(re.search(r"_st\d+$", t["table_id"])), entries))
+
+    stated: Dict[Tuple[str, str], Tuple[float, str, str, int]] = {}
+    for is_statement, entries in by_table:
+        for key, entry in entries if is_statement else []:
+            stated.setdefault(key, entry)
+    votes: Dict[Tuple[str, str], List[Tuple[float, str, str, int]]] = {}
+    for _, entries in by_table:
+        checks = [_agrees(_in_millions(e[0], e[1]), _in_millions(stated[k][0], stated[k][1])) for k, e in entries if k in stated]
+        if checks.count(False) > checks.count(True):
+            continue
+        for key, entry in entries:
+            votes.setdefault(key, []).append(entry)
+
     out: Dict[str, Dict[str, Dict[str, Any]]] = {}
     for (concept, period), seen in votes.items():
         ranked = Counter((v, u) for v, u, _, _ in seen).most_common(2)
         (value, unit), n = ranked[0]
-        if len(ranked) > 1 and ranked[1][1] == n:
-            continue  # the filing's tables disagree and neither value dominates
         src = next(s for s in seen if s[0] == value and s[1] == unit)
+        if (concept, period) in stated:
+            src = stated[(concept, period)]
+            value, unit = src[0], src[1]
+            n = sum(1 for s in seen if _agrees(_in_millions(s[0], s[1]), _in_millions(value, unit)))
+        elif len(ranked) > 1 and ranked[1][1] == n:
+            continue  # the filing's tables disagree and neither value dominates
         out.setdefault(concept, {})[period] = {
             "value": value, "unit": unit, "source_id": src[2], "page": src[3], "seen_in": n, "candidates": len(seen)}
     return out

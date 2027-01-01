@@ -26,8 +26,9 @@ Run them yourself with [`evals/run.py`](evals/run.py). Full outputs are in [`eva
 |---|---|---|
 | Growth and margin questions computed correctly | 4 of 12 | **12 of 12** |
 | Unreported years answered with an invented "0.00%" | 4 of 4 | **0 of 4** |
-| Headline figures matching a reference set read separately from the raw PDF text | – | **42 of 42** |
-| The same figures, from PDFs read by the upload reader | – | **41 of 42**, 1 left out, 0 wrong |
+| Headline figures matching a reference set read separately from the raw PDF text | – | **48 of 48** |
+| Headline figures from 11 filings the app had never seen (9 companies) | 130 of 189, 10 wrong | **189 of 189**, 0 wrong |
+| The same figures, from PDFs read by the upload reader | – | **48 of 48** |
 | Full answers correct, including 5 that should be refused | – | **14 of 14** |
 
 | Search method (16 questions, right page found) | Top 5 | Top 10 |
@@ -39,7 +40,7 @@ Run them yourself with [`evals/run.py`](evals/run.py). Full outputs are in [`eva
 
 Semantic search alone does as well as the hybrid here, so the added complexity hasn't yet earned its place on this set.
 
-**Read these with care.** The sets are small, cover three filings used during development, and were written with known failures in mind. They guard against regressions. They don't prove accuracy on unseen filings.
+**Read these with care.** The sets are small and were written with known failures in mind. In the unseen-filings row, "before" is the fair test: it is how the released version did on filings it had never met. "Now" is after fixing what that test exposed, so those 11 filings no longer count as unseen.
 
 ## How it works
 
@@ -150,8 +151,9 @@ Navigate to [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
 ## Tests and benchmarks
 
 ```bash
-python -m unittest discover tests      # 113 tests; needs the vector index
+python -m unittest discover tests      # 128 tests; needs the vector index
 python evals/run.py figures            # seconds, offline
+python evals/run.py unseen --pdfs DIR  # about 1 minute; PDF links are in evals/unseen.json
 python evals/run.py calculations       # about 3 minutes, offline
 python evals/run.py retrieval          # about 2 minutes, offline
 python scripts/serve_lite.py           # the Vercel version on localhost:8001

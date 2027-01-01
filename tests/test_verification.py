@@ -95,7 +95,7 @@ class TestFilingComparison(unittest.TestCase):
         text = comparison_prompt(PROCESSED, "hdbfs_ipo")
         self.assertIn("Revenue from operations: FY2024 141,711.2, FY2025 163,002.8", text)
         self.assertIn("NOT differences between the DRHP and the RHP", text)
-        self.assertIn("18 headline figures identical, 0 restated", text)
+        self.assertIn("20 headline figures identical, 0 restated", text)
         self.assertIn("reported results, not projections", text)
 
     def test_single_filing_has_no_comparison(self):

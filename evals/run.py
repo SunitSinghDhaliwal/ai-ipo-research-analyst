@@ -4,6 +4,7 @@ Benchmarks. Every number quoted in the README comes from this file.
   python evals/run.py figures        table reader vs reference figures           (seconds, offline)
   python evals/run.py calculations   growth and margin questions                 (~2 min, offline)
   python evals/run.py retrieval      hit rate and MRR for four search methods    (~3 min, offline)
+  python evals/run.py unseen --pdfs DIR   upload reader on filings listed in unseen.json (~1 min, offline)
   python evals/run.py answers        full questions through a running server     (uses Groq quota)
 
 Add --root PATH to 'calculations' to score another checkout, such as an older commit.
@@ -50,6 +51,42 @@ def figures(_):
                                  "result": "correct" if got == want else "not found" if got is None else "wrong"})
     count = lambda r: sum(x["result"] == r for x in rows)
     save("figures", {"summary": {"total": len(rows), "correct": count("correct"), "not_found": count("not found"), "wrong": count("wrong")}, "rows": rows})
+
+
+def read_unseen(job):
+    """One filing through the same steps as an upload."""
+    name, path = job
+    from ipo_core.facts import is_full_year
+    from ipo_core.figures import annual_figures, filing_unit
+    from ipo_core.filing_diff import extract_risk_factors
+    from ipo_core.reader import build_records, read_pdf
+    f = read_pdf(Path(path).read_bytes())
+    found = {k: f[k] for k in ("company", "document_type", "filing_date")}
+    facts = annual_figures(build_records({**f, "company": f["company"] or "Unknown"}, True)["tables"], filing_unit(f["pages"]))
+    found["risk_factors"] = len(extract_risk_factors([{"page": i, "text": t} for i, t in enumerate(f["pages"], 1)]))
+    return name, found, {c: {y: x["value"] for y, x in per.items() if is_full_year(y)} for c, per in facts.items()}
+
+
+def unseen(args):
+    from multiprocessing import Pool
+    gold = json.loads((ROOT / "evals" / "unseen.json").read_text(encoding="utf-8"))["filings"]
+    jobs = [(n, Path(args.pdfs or "") / f"{n}.pdf") for n in gold]
+    missing = [str(p) for _, p in jobs if not p.exists()]
+    if missing:
+        raise SystemExit("Download these from the links in evals/unseen.json first:\n" + "\n".join(missing))
+    rows, details = [], []
+    with Pool(3) as pool:
+        for name, found, facts in pool.imap(read_unseen, jobs):
+            want = gold[name]
+            details += [{"filing": name, "field": k, "want": want[k], "got": v, "result": "correct" if v == want[k] else "wrong"} for k, v in found.items()]
+            for c, years in want["figures"].items():
+                for y, value in years.items():
+                    got = facts.get(c, {}).get(y)
+                    rows.append({"filing": name, "metric": c, "year": y, "want": value, "got": got,
+                                 "result": "correct" if got == value else "not found" if got is None else "wrong"})
+    count = lambda r: sum(x["result"] == r for x in rows)
+    save("unseen", {"summary": {"filings": len(gold), "figures": len(rows), "correct": count("correct"), "not_found": count("not found"), "wrong": count("wrong"),
+                                "details_correct": f"{sum(d['result'] == 'correct' for d in details)}/{len(details)}"}, "details": details, "rows": rows})
 
 
 def expected_rate(case):
@@ -156,7 +193,8 @@ def answers(args):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["figures", "calculations", "retrieval", "answers"])
+    ap.add_argument("what", choices=["figures", "calculations", "retrieval", "unseen", "answers"])
+    ap.add_argument("--pdfs", help="folder holding the PDFs for 'unseen', named as in unseen.json")
     ap.add_argument("--root")
     ap.add_argument("--name")
     ap.add_argument("--url", default="http://localhost:8001")

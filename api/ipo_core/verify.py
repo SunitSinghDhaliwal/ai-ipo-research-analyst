@@ -12,7 +12,7 @@ import re
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 CITATION = re.compile(r"[\[【](?:source:\s*)?([^\[\]【】]*?\bpage:?\s*\d+[^\[\]【】]*)[\]】]", re.I)
-_BARE_ID = r"[A-Za-z]\w*_p\d+_(?:c|tx?)\d+"  # some models cite the source ID without a page
+_BARE_ID = r"[A-Za-z]\w*_p\d+_(?:c|tx?|st)\d+"  # some models cite the source ID without a page
 CITATION = re.compile(CITATION.pattern + rf"|[\[【](?:source:\s*)?({_BARE_ID}(?:\s*[,;]\s*{_BARE_ID})*)\s*[\]】]", re.I)
 _PAIR = re.compile(r"([A-Za-z][\w\-]*_[\w\-]+)\s*,?\s*(?:page:?\s*(\d+))?", re.I)
 _NUMBER = re.compile(r"(?<![\w.])\(?[-+−]?\d[\d,]*(?:\.\d+)?\)?\s*%?")
@@ -108,7 +108,20 @@ def parse_citations(text: str) -> List[Tuple[str, Optional[int]]]:
     return out
 
 
-def verify_answer(answer: str, sources: List[Dict[str, Any]], calculation: Any = None) -> Dict[str, Any]:
+_PART_YEAR_WORDS = re.compile(r"month|quarter|period|june|september|december|half|annuali[sz]ed|[69]M\b|H1\b|Q[1-4]\b", re.I)
+
+
+def part_year_as_full_year(line: str, part_years: List[Dict[str, Any]]) -> List[str]:
+    """'FY2026 revenue was 11,817.81' when 11,817.81 is the figure for the quarter to June 2026."""
+    if not part_years or _PART_YEAR_WORDS.search(line) or not re.search(r"\b(?:fy|fiscal|financial year)\b|\bfy\s*'?\d", line, re.I):
+        return []
+    stated = {_to_float(t) for t in material_numbers(line) if "%" not in t}
+    return [f"{p['value']:,} is {p['metric'].lower()} for part of a year ({p['period']}), not a full year"
+            for p in part_years if abs(p["value"]) >= 10 and abs(p["value"]) in stated]
+
+
+def verify_answer(answer: str, sources: List[Dict[str, Any]], calculation: Any = None,
+                  part_years: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     by_id = {str(s.get("source_id")): s for s in sources}
     src_numbers = {sid: _numbers(s.get("full_text") or s.get("text", "")) for sid, s in by_id.items()}
     all_numbers = set().union(*src_numbers.values()) if src_numbers else set()
@@ -131,6 +144,7 @@ def verify_answer(answer: str, sources: List[Dict[str, Any]], calculation: Any =
         cited_ids = [sid for sid, _ in cited if sid in by_id]
         pool = set().union(*[src_numbers[s] for s in cited_ids]) if cited_ids else all_numbers
         text = CITATION.sub(" ", line)
+        issues += [{"type": "part_year", "detail": d} for d in part_year_as_full_year(text, part_years or [])]
         for m in reversed(list(_BIG.finditer(text))):
             if _restated(m.group(1), m.group(2), pool | calc_numbers):
                 numbers_total += 1

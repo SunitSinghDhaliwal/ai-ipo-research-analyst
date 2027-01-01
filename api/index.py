@@ -21,7 +21,8 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from ipo_core.facts import compute, concepts_in_query, fact_sources, load_facts, prompt_block
+from ipo_core.facts import compute, concepts_in_query, fact_sources, load_facts, part_year_figures, prompt_block
+from ipo_core.litigation import HEADER as LITIGATION_HEADER, find_summary
 from ipo_core.filing_diff import cached_comparison, comparison_calculation, comparison_prompt
 from ipo_core.verify import verify_answer
 from uploads import Corpus, UploadProblem, open_corpus, reader_sources
@@ -237,6 +238,7 @@ def searchable_tables(raw: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "content_type": "table",
             "section_path": "TABLE",
             "text": text,
+            "rows": t.get("rows", []),
         })
     return tables
 
@@ -337,6 +339,44 @@ def _bm25_search(kind: str, ipo_id: str, doc_scope: str, query: str, route: str,
     return [docs[i] for _, i in scored[:top_k]]
 
 
+# Every prospectus must contain these, and a question about them is best answered from the section itself.
+# Keyword search tends to miss them because the key facts sit in a table of short cells.
+_REQUIRED_SECTIONS = [
+    # The header of the litigation summary table, whose columns SEBI prescribes
+    (r"litigation|lawsuit|legal (?:case|proceeding|dispute|matter)|court case|tax (?:case|dispute|proceeding)",
+     LITIGATION_HEADER, None),
+    (r"\b(?:use|utili[sz]\w+|spend|spent|purpose|deploy\w*)\b.*\b(?:proceeds|funds|money|raised)|\bproceeds\b|\bobjects? of the (?:offer|issue)",
+     re.compile(r"OBJECTS OF THE (?:OFFER|ISSUE)"), 120),  # only as a page heading
+]
+SECTION_CHUNKS = 8
+
+
+def required_section_chunks(query: str, ipo_id: str, scope: str, source: Corpus) -> List[Dict[str, Any]]:
+    """Passages from the start of the section a question is about, or [] when it isn't about one of these."""
+    for asked, marker, within in _REQUIRED_SECTIONS:
+        if not re.search(asked, query, re.I):
+            continue
+        by_page: Dict[int, List[Dict[str, Any]]] = {}
+        for c in _partition(source.chunks, ipo_id, scope):
+            by_page.setdefault(c["page"], []).append(c)
+        for page in sorted(p for p in by_page if p > 10):  # the contents page names every section
+            pieces = [" ".join(c["text"].split()) for c in by_page[page]]
+            m = marker.search(" ".join(pieces))
+            if not m or (within is not None and m.start() > within):
+                continue
+            title = m.group()[:20].lower()
+            first = next((i for i, text in enumerate(pieces) if title in text.lower()), 0)
+            if marker is LITIGATION_HEADER:
+                summary = find_summary([t for t in _partition(source.tables, ipo_id, scope) if t["page"] in (page, page + 1)])
+                if summary:  # counts already tied to their columns, in place of the run-together text
+                    table = {**summary["table"], "chunk_id": summary["table"].get("table_id") or summary["table"].get("chunk_id"),
+                             "section_path": "Summary of outstanding litigation", "text": "Litigation summary, read from the table by column:\n" + summary["text"]}
+                    rest = by_page[page][first:] if "not readable" in summary["text"] else []
+                    return ([table] + rest + by_page.get(page + 1, [])[:2])[:SECTION_CHUNKS]
+            return (by_page[page][first:] + by_page.get(page + 1, []))[:SECTION_CHUNKS]
+    return []
+
+
 def filter_and_rank_chunks(
     query: str,
     ipo_id: str,
@@ -365,7 +405,10 @@ def filter_and_rank_chunks(
     source = source or bundled_corpus()
     results: List[Dict[str, Any]] = []
     for scope in scopes:
-        results.extend(_bm25_search("text", ipo_id, scope, query, route, per_scope_text, source))
+        section = required_section_chunks(query, ipo_id, scope, source)[:SECTION_CHUNKS // len(scopes)]
+        ids = {c["chunk_id"] for c in section}
+        found = [c for c in _bm25_search("text", ipo_id, scope, query, route, per_scope_text, source) if c["chunk_id"] not in ids]
+        results.extend(section + found[:2 if section else per_scope_text])
         if per_scope_tables:
             results.extend(_bm25_search("table", ipo_id, scope, query, route, per_scope_tables, source))
     return results
@@ -620,12 +663,14 @@ def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> Res
             "2. NO RAW HTML TAGS: Do NOT use raw HTML tags like '<br>', '<br/>', or '<span>' in markdown tables or bullet points. Use standard Markdown linebreaks or clean bullet lists.\n"
             "3. CLEAN READABLE ARITHMETIC: Format all financial calculations using clean, standard plain-text notation (e.g., '((140,593.8 - 123,181.2) / 123,181.2) × 100 = +14.1%'). Avoid raw LaTeX display code like '\\[', '\\]', '\\frac{}{}', '\\text{}', or '\\approx'.\n"
             "4. COMPLETE ANALYSIS: Always generate full, completed conclusions and bullet points without cutting off or truncating mid-sentence.\n"
-            "5. ZERO HALLUCINATION: If evidence is insufficient, state: 'Insufficient evidence in the provided prospectus context to answer this question.'"
+            "5. ZERO HALLUCINATION: If evidence is insufficient, state: 'Insufficient evidence in the provided prospectus context to answer this question.'\n"
+            "6. ABSENCE: Say that something does not exist (for example, no litigation) only if an excerpt states it. "
+            "Otherwise say the excerpts don't show it. For litigation, report every count that isn't nil, for each party, exactly as listed."
         )
 
         if target == "comparative":
             system_prompt += (
-                "\n6. COMPARATIVE SCOPE: Excerpts come from both the DRHP (draft) and the RHP (final). "
+                "\n7. COMPARATIVE SCOPE: Excerpts come from both the DRHP (draft) and the RHP (final). "
                 "Compare them explicitly and say which filing each point comes from. Only describe changes the excerpts show."
             )
 
@@ -649,18 +694,18 @@ def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> Res
                     calculation = {"method": "llm_extracted", "items": compute_financial_calculations(figures), "missing": []}
                     calc_block = "\n\nCALCULATIONS (computed in Python from figures in the excerpts):\n" + "\n".join(
                         f"- {c['metric']} {c['from_period']} -> {c['to_period']}: {c['formula']}" for c in calculation["items"])
-            if calculation and (calculation["items"] or target == "comparative"):
+            if calculation and (calculation["items"] or calculation.get("reported") or target == "comparative"):
                 known = {s["source_id"] for s in sources}
                 sources += [f for f in fact_sources(calculation, processed, ipo_id, target) if f["source_id"] not in known]
             system_prompt += (
-                "\n7. NO ARITHMETIC: Do not compute any differences, growth rates, margins or ratios yourself. "
+                "\n8. NO ARITHMETIC: Do not compute any differences, growth rates, margins or ratios yourself. "
                 "Use only the VERIFIED CALCULATIONS provided, copied exactly. If a calculation is not provided, "
                 "report the raw figures with citations and do not derive new percentages."
             )
 
         if what_changed and calculation:
             system_prompt += (
-                "\n8. STRUCTURE: The RULE-BASED COMPARISON is the answer's backbone. Cover, in this order: the newly reported year's figures "
+                "\n9. STRUCTURE: The RULE-BASED COMPARISON is the answer's backbone. Cover, in this order: the newly reported year's figures "
                 "(and whether earlier years were restated), then the new or split-out risk factors, highest-ranked first. "
                 "Add a point from the excerpts only if it is a real change for an investor. Leave out boilerplate such as "
                 "engagement letters, filing dates, page references and definitions."
@@ -722,7 +767,7 @@ def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> Res
             answer=answer,
             sources=sources,
             calculation=calculation,
-            verification=verify_answer(answer, sources, calculation),
+            verification=verify_answer(answer, sources, calculation, part_year_figures(source.processed_dir, ipo_id, target)),
             route_confidence=0.95,
             route_reasoning=f"Handled via {route} pipeline on {company_name} (Model: {used_model})."
         )
@@ -739,7 +784,7 @@ def answer_question(query: str, ipo_id: str, target: str, source: Corpus) -> Res
             answer=answer,
             sources=sources,
             calculation=calculation,
-            verification=verify_answer(answer, sources, calculation),
+            verification=verify_answer(answer, sources, calculation, part_year_figures(source.processed_dir, ipo_id, target)),
             error="model_busy" if busy else "model_error"
         )
 

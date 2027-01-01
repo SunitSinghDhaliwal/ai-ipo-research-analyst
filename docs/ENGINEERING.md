@@ -50,6 +50,21 @@ Each was reproduced on real filings, then fixed with a regression test.
 3. Tables showing the same year twice (peer comparisons) are skipped.
 4. A filing repeats its headline figures in many tables. The most repeated value wins, and a tie is discarded.
 
+## What 11 unseen filings broke
+
+Every benchmark passed on the three filings used in development. I then ran the released version on 11 new filings from nine companies: lenders, loss-making technology companies, a state utility, a brewer, a hotel group, pharma and chemicals. It got 130 of 189 headline figures right, left out 49 and got 10 wrong.
+
+| What went wrong | Cause | Fix |
+|---|---|---|
+| Atomberg's ₹1,489 million loss shown as ₹620 million | The figure came from a subsidiary's table with the same row labels | `statements.py` reads the filing's own statements first. Any table that contradicts them more often than it agrees is ignored |
+| A utility's profit before tax four times too high | A pro forma statement was trusted like the real one | Same |
+| HDB's net worth shown as ₹158,198 million, not ₹149,365 million | Total equity was treated as net worth. The reference set had the same mistake, so the old benchmark passed | Separate metrics, and a corrected reference |
+| "No outstanding litigation" for a company with several cases | Keyword search missed the summary table | Questions about litigation and use of proceeds go to the section itself |
+| Three tax cases reported as three criminal cases | The table's cells run together as text | `litigation.py` ties each count to its column, and marks a row unreadable when it can't |
+| A quarter's revenue given as the full year, and passed by the checker | The first column is often a part-year | The model gets the full-year figures, and the checker flags part-year ones |
+
+The fixes were written against these filings, so 189 of 189 now is a regression result. A fresh set is needed to measure accuracy on new filings again.
+
 ## What verification does and doesn't prove
 
 It proves a figure appears in the source cited beside it, allowing for rounding and for million/crore conversion, and that the cited page is real. It doesn't prove the sentence is right. In testing, one answer described a falling margin as an "upward trend" and still passed, because its figures were correct. Another put FY2024 figures in a column headed "DRHP". The evidence given to the model now states the direction of each change and spells out which years are compared, and the interface says what the check covers.
@@ -58,7 +73,9 @@ It proves a figure appears in the source cited beside it, allowing for rounding 
 
 - A full summary makes five model calls and took about 100 seconds locally on Groq's free tier. Single questions took 9 to 20 seconds.
 - The benchmark is small, and its questions were written alongside the fixes, with these failures in mind. Treat it as a regression suite, not proof of accuracy on new filings.
-- It covers three companies, all reporting in ₹ million. Other units are handled in code and unit tests, but not yet on a full filing.
+- It covers 12 companies, all reporting in ₹ million. Other units are handled in code and unit tests, but not yet on a full filing.
+- Companies with discontinued operations, such as Navi, get no headline profit, because the filing prints no single figure.
+- Some litigation tables split a row across cells. Those rows are marked unreadable, and the model works from the page text.
 - Risk factors must be numbered 1, 2, 3 under "SECTION II – RISK FACTORS", which is standard but not guaranteed.
 - The hourly question limit lives in each server instance's memory. It slows misuse but doesn't fully stop it.
 - `POST /api/upload` in the full version has no login. Keep it private.

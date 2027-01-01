@@ -21,7 +21,8 @@ _QUERY_TERMS = [
     ("revenue", r"revenue|\bsales\b|turnover|top[- ]?line"),
     ("pat", r"profit(?! before)|\bpat\b|net income|earnings|bottom[- ]?line"),
     ("debt", r"debt|borrowings?|leverage"),
-    ("net_worth", r"net worth|total equity|debt[- ]to[- ]equity"),
+    ("net_worth", r"net worth|debt[- ]to[- ]equity"),
+    ("total_equity", r"total equity"),
     ("total_assets", r"total assets"),
     ("gross_loans", r"gross loans|loan book"),
 ]
@@ -45,6 +46,17 @@ def load_facts(processed_dir: Optional[Path], ipo_id: str, scope: str = "latest"
         return {}
     facts = _filing_facts(str(d), (d / "tables.json").stat().st_mtime)
     return {c: {p: {**f, "document_type": doc} for p, f in per.items() if is_full_year(p)} for c, per in facts.items()}
+
+
+def part_year_figures(processed_dir: Optional[Path], ipo_id: str, scope: str = "latest") -> List[Dict[str, Any]]:
+    """Quarter and half-year figures, so an answer that presents one as a full year can be caught."""
+    filings = find_filings(processed_dir, ipo_id)
+    doc = {"drhp": "DRHP", "rhp": "RHP"}.get((scope or "").lower(), "RHP" if "RHP" in filings else "DRHP")
+    d = filings.get(doc)
+    if d is None or not (d / "tables.json").exists():
+        return []
+    facts = _filing_facts(str(d), (d / "tables.json").stat().st_mtime)
+    return [{"metric": CONCEPT_NAMES[c], "period": p, "value": f["value"]} for c, per in facts.items() for p, f in per.items() if not is_full_year(p)]
 
 
 def years_in_query(query: str) -> List[str]:
@@ -78,7 +90,10 @@ def compute(query: str, facts: Dict[str, Any], default_concepts: Optional[List[s
     Calculations a question calls for, plus what it asked for that the filing
     does not report. Returns {"items": [...], "missing": [...], "available": [...]}.
     """
-    concepts = [c for c in (concepts_in_query(query) or default_concepts or []) if c in facts]
+    wanted = concepts_in_query(query) or default_concepts or []
+    if "net_worth" not in facts:  # the nearest reported figure, shown under its own name
+        wanted = ["total_equity" if c == "net_worth" else c for c in wanted]
+    concepts = [c for c in dict.fromkeys(wanted) if c in facts]
     asked = years_in_query(query)
     available = sorted({p for c in concepts for p in facts[c]})
     items, missing = [], []
@@ -108,7 +123,11 @@ def compute(query: str, facts: Dict[str, Any], default_concepts: Optional[List[s
                     items.append({"kind": "margin", "metric": f"{CONCEPT_NAMES[c]} as % of revenue from operations", "to_period": p, "from_period": None,
                                   "unit": n["unit"], "change_pct": round(v, 2), "from_value": d["value"], "to_value": n["value"],
                                   "formula": f"{n['value']:,} ÷ {d['value']:,} = {v:.2f}%", "citations": [_cite(n), _cite(d)]})
-    return {"method": "deterministic_python", "items": items, "missing": missing, "available": available}
+    # With nothing to calculate, hand over the full-year figures. Otherwise the model picks one from the
+    # excerpts, where the first column is often a quarter or half year.
+    reported = [] if items else [{"metric": CONCEPT_NAMES[c], "period": p, "value": f["value"], "unit": f["unit"], "citations": [_cite(f)]}
+                                 for c in concepts for p, f in sorted(facts[c].items())]
+    return {"method": "deterministic_python", "items": items, "missing": missing, "available": available, "reported": reported}
 
 
 def prompt_block(calc: Dict[str, Any]) -> str:
@@ -133,6 +152,9 @@ def prompt_block(calc: Dict[str, Any]) -> str:
     out = ""
     if lines:
         out += "VERIFIED CALCULATIONS (computed in Python from cited tables; copy exactly, do not recompute, and describe direction as stated):\n" + "\n".join(lines) + "\n"
+    if calc.get("reported"):
+        out += "FULL-YEAR FIGURES REPORTED (the only ones to quote for a fiscal year; other columns in the excerpts may be part-years):\n" + "\n".join(
+            f"- {r['metric']} {r['period']}: {r['value']:,} {r['unit']} [{r['citations'][0]['source_id']}, Page {r['citations'][0]['page']}]" for r in calc["reported"]) + "\n"
     if calc.get("missing"):
         out += ("NOT REPORTED IN THIS FILING: " + "; ".join(calc["missing"]) + ". Say so plainly, and do not estimate. "
                 f"Years reported: {', '.join(calc.get('available', [])) or 'none found'}.\n")
@@ -141,7 +163,7 @@ def prompt_block(calc: Dict[str, Any]) -> str:
 
 def fact_sources(calc: Dict[str, Any], processed_dir: Optional[Path], ipo_id: str, scope: str) -> List[Dict[str, Any]]:
     """Records behind a calculation or comparison, so its citations always resolve to visible evidence."""
-    wanted = {x["source_id"] for c in calc.get("items", []) for x in c["citations"]}
+    wanted = {x["source_id"] for c in calc.get("items", []) + calc.get("reported", []) for x in c["citations"]}
     out = []
     for doc, d in find_filings(processed_dir, ipo_id).items() if wanted else []:
         for t in json.loads((d / "tables.json").read_text(encoding="utf-8")):
