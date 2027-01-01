@@ -63,7 +63,26 @@ Every benchmark passed on the three filings used in development. I then ran the 
 | Three tax cases reported as three criminal cases | The table's cells run together as text | `litigation.py` ties each count to its column, and marks a row unreadable when it can't |
 | A quarter's revenue given as the full year, and passed by the checker | The first column is often a part-year | The model gets the full-year figures, and the checker flags part-year ones |
 
-The fixes were written against these filings, so 189 of 189 now is a regression result. A fresh set is needed to measure accuracy on new filings again.
+The fixes were written against these filings, so 189 of 189 now is a regression result.
+
+## Then a second set, to check the fixes carried over
+
+I picked ten more companies and wrote the reference from the PDFs before running the app on them.
+
+| Version | Right | Left out | Wrong |
+|---|---|---|---|
+| Before the first round of fixes | 92 of 199 | 102 | 5 |
+| After it, live at the time | **150 of 199** | 45 | 4 |
+| After this round | 187 of 199 | 12 | 0 |
+
+So about 75% is the fair figure for a filing the app has never met, and most misses are gaps, not wrong numbers. The mistakes that mattered:
+
+- **A regression from the first round.** Fareye's loss of ₹94 million was given as ₹68 million, its total comprehensive loss. The label wrapped over three lines and the last two looked like "profit for the year". The answer was marked verified, because the figure is in the filing.
+- **Pro forma revenue shown as reported.** NLC India Renewables' FY2026 revenue was given as ₹7,298 million, not ₹1,726 million, because a dash in the real row broke its column match.
+- **An invented net loss.** Asked for Acko's "net loss", the model subtracted cash taxes from the loss before tax. The app flagged it, but "net loss" wasn't recognised as a question about profit after tax, so the right figure wasn't supplied. Now it is.
+- **Row references in labels.** "Net Worth (D=A+B+C)" and "Total Assets (A+B)" weren't recognised, which caused most of the gaps.
+
+The 12 figures still missing come from three filings with unusual tables. I left them blank rather than write a rule for one filing.
 
 ## What verification does and doesn't prove
 
@@ -73,7 +92,7 @@ It proves a figure appears in the source cited beside it, allowing for rounding 
 
 - A full summary makes five model calls and took about 100 seconds locally on Groq's free tier. Single questions took 9 to 20 seconds.
 - The benchmark is small, and its questions were written alongside the fixes, with these failures in mind. Treat it as a regression suite, not proof of accuracy on new filings.
-- It covers 12 companies, all reporting in ₹ million. Other units are handled in code and unit tests, but not yet on a full filing.
+- It has been tested on filings from 22 companies. One reports in ₹ lakh and the rest in ₹ million. Other units are handled in code and unit tests, but not yet on a full filing.
 - Companies with discontinued operations, such as Navi, get no headline profit, because the filing prints no single figure.
 - Some litigation tables split a row across cells. Those rows are marked unreadable, and the model works from the page text.
 - Risk factors must be numbered 1, 2, 3 under "SECTION II – RISK FACTORS", which is standard but not guaranteed.

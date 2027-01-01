@@ -37,7 +37,7 @@ def extract_risk_factors(pages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     for i, (_, ln) in enumerate(lines):
         m = re.match(rf"{expected}\.(?:\s+(.*))?$", ln)
         following = (m.group(1) or (lines[i + 1][1] if i + 1 < len(lines) else "")) if m else ""
-        if m and re.match(r"[A-Z“\"₹]|\d[\d,.]*%? [a-z]", following) and len(following) > 25:
+        if m and re.match(r"[A-Z“\"₹]|\d[\d,.]*(?:%,? |%? (?=[a-z]))", following) and len(following) > 25:
             marks.append(i)
             expected += 1
 

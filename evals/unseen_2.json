@@ -1,0 +1,487 @@
+{
+ "note": "Ten companies chosen and read from the PDFs before the app was run on them. First scores on these filings, before any fix made for them: 92 of 199 right, 5 wrong for commit 23b3a7f; 150 of 199 right, 4 wrong for commit b580550. Figures are in the filing's own unit, from the printed statements; net worth is from the page listed third. Lines a filing doesn't print as one figure are left out.",
+ "filings": {
+  "sagar_rhp": {
+   "company": "Sagar Defence Engineering Limited",
+   "document_type": "RHP",
+   "filing_date": "2026-12-16",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/sagar-defence-engineering-limite-rhp_106311.html",
+   "risk_factors": 103,
+   "statement_pages": [
+    73,
+    72,
+    398
+   ],
+   "unit": "₹ million",
+   "figures": {
+    "revenue": {
+     "FY2026": 2545.88,
+     "FY2025": 1038.77,
+     "FY2024": 395.01
+    },
+    "total_income": {
+     "FY2026": 2649.52,
+     "FY2025": 1190.09,
+     "FY2024": 400.85
+    },
+    "pbt": {
+     "FY2026": 1103.25,
+     "FY2025": 456.4,
+     "FY2024": -83.81
+    },
+    "pat": {
+     "FY2026": 879.03,
+     "FY2025": 308.58,
+     "FY2024": -62.6
+    },
+    "total_assets": {
+     "FY2026": 6195.55,
+     "FY2025": 3516.03,
+     "FY2024": 762.25
+    },
+    "total_equity": {
+     "FY2026": 4514.42,
+     "FY2025": 2679.78,
+     "FY2024": -14.37
+    },
+    "net_worth": {
+     "FY2026": 4514.42,
+     "FY2025": 2679.78,
+     "FY2024": -14.37
+    }
+   }
+  },
+  "anjali_rhp": {
+   "company": "Anjali Labtech Limited",
+   "document_type": "RHP",
+   "filing_date": "2026-12-14",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/anjali-labtech-limited-rhp_106285.html",
+   "risk_factors": 93,
+   "statement_pages": [
+    97,
+    96,
+    407
+   ],
+   "unit": "₹ million",
+   "figures": {
+    "revenue": {
+     "FY2026": 6155.13,
+     "FY2025": 4725.0,
+     "FY2024": 2231.87
+    },
+    "total_income": {
+     "FY2026": 6243.88,
+     "FY2025": 4784.81,
+     "FY2024": 2278.6
+    },
+    "pbt": {
+     "FY2026": 2412.93,
+     "FY2025": 1750.61,
+     "FY2024": 1106.88
+    },
+    "pat": {
+     "FY2026": 2009.23,
+     "FY2025": 1467.88,
+     "FY2024": 900.61
+    },
+    "total_assets": {
+     "FY2026": 9803.11,
+     "FY2025": 5800.41,
+     "FY2024": 3164.51
+    },
+    "total_equity": {
+     "FY2026": 5187.99,
+     "FY2025": 3185.28,
+     "FY2024": 1723.39
+    },
+    "net_worth": {
+     "FY2026": 5189.63,
+     "FY2025": 3185.63,
+     "FY2024": 1723.31
+    }
+   }
+  },
+  "appl_rhp": {
+   "company": "APPL Containers Limited",
+   "document_type": "RHP",
+   "filing_date": "2026-12-09",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/appl-containers-limited-rhp_106220.html",
+   "risk_factors": 75,
+   "statement_pages": [
+    88,
+    86,
+    258
+   ],
+   "unit": "₹ lakh",
+   "figures": {
+    "revenue": {
+     "FY2026": 11756.38,
+     "FY2025": 32581.96,
+     "FY2024": 24394.14
+    },
+    "total_income": {
+     "FY2026": 12122.92,
+     "FY2025": 32893.57,
+     "FY2024": 24477.47
+    },
+    "pbt": {
+     "FY2026": 2044.23,
+     "FY2025": 6535.93,
+     "FY2024": 3284.55
+    },
+    "pat": {
+     "FY2026": 1573.92,
+     "FY2025": 5191.53,
+     "FY2024": 2619.48
+    },
+    "total_assets": {
+     "FY2026": 13485.04,
+     "FY2025": 13502.22,
+     "FY2024": 9659.39
+    },
+    "total_equity": {
+     "FY2026": 9347.79,
+     "FY2025": 2453.46,
+     "FY2024": -2738.2
+    },
+    "net_worth": {
+     "FY2026": 9347.79,
+     "FY2025": 2453.46,
+     "FY2024": -2738.2
+    }
+   }
+  },
+  "socialworth_rhp": {
+   "company": "Social Worth Technologies Limited",
+   "document_type": "RHP",
+   "filing_date": "2026-12-04",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/social-worth-technologies-limited-rhp_106126.html",
+   "risk_factors": 80,
+   "statement_pages": [
+    86,
+    85,
+    396
+   ],
+   "unit": "₹ million",
+   "figures": {
+    "revenue": {
+     "FY2026": 15845.48,
+     "FY2025": 12089.4,
+     "FY2024": 7718.63
+    },
+    "total_income": {
+     "FY2026": 16014.69,
+     "FY2025": 12248.64,
+     "FY2024": 7800.89
+    },
+    "pbt": {
+     "FY2026": 3529.89,
+     "FY2025": 1565.51,
+     "FY2024": 1356.18
+    },
+    "pat": {
+     "FY2026": 2574.65,
+     "FY2025": 1137.32,
+     "FY2024": 1012.48
+    },
+    "total_assets": {
+     "FY2026": 60807.42,
+     "FY2025": 37693.62,
+     "FY2024": 26257.7
+    },
+    "total_equity": {
+     "FY2026": 21858.11,
+     "FY2025": 17059.57,
+     "FY2024": 10383.64
+    },
+    "net_worth": {
+     "FY2026": 21858.11,
+     "FY2025": 17059.57,
+     "FY2024": 10383.64
+    }
+   }
+  },
+  "oswal_rhp": {
+   "company": "Oswal Cables Limited",
+   "document_type": "RHP",
+   "filing_date": "2026-12-21",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oswal-cables-limited-rhp_106412.html",
+   "risk_factors": 82,
+   "statement_pages": [
+    81,
+    80,
+    456
+   ],
+   "unit": "₹ million",
+   "figures": {
+    "revenue": {
+     "FY2026": 6147.69,
+     "FY2025": 6304.24,
+     "FY2024": 4877.51
+    },
+    "total_income": {
+     "FY2026": 6264.65,
+     "FY2025": 6388.96,
+     "FY2024": 5044.56
+    },
+    "pbt": {
+     "FY2026": 402.46,
+     "FY2025": 398.37,
+     "FY2024": 323.06
+    },
+    "pat": {
+     "FY2026": 289.29,
+     "FY2025": 297.72,
+     "FY2024": 267.4
+    },
+    "total_assets": {
+     "FY2026": 5716.64,
+     "FY2025": 3424.98,
+     "FY2024": 3047.28
+    },
+    "total_equity": {
+     "FY2026": 1374.49,
+     "FY2025": 1085.8,
+     "FY2024": 789.52
+    },
+    "net_worth": {
+     "FY2026": 1374.49,
+     "FY2025": 1085.8,
+     "FY2024": 789.52
+    }
+   }
+  },
+  "sillverton_rhp": {
+   "company": "Sillverton Industries Limited",
+   "document_type": "RHP",
+   "filing_date": "2026-12-10",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/sillverton-industries-limited-rhp_106247.html",
+   "risk_factors": 72,
+   "statement_pages": [
+    81,
+    79,
+    249
+   ],
+   "unit": "₹ million",
+   "figures": {
+    "revenue": {
+     "FY2026": 10362.1,
+     "FY2025": 9983.99,
+     "FY2024": 8795.85
+    },
+    "total_income": {
+     "FY2026": 10483.97,
+     "FY2025": 10082.72,
+     "FY2024": 8900.88
+    },
+    "pbt": {
+     "FY2026": 1425.03,
+     "FY2025": 1393.69,
+     "FY2024": 1052.4
+    },
+    "pat": {
+     "FY2026": 1015.67,
+     "FY2025": 1038.07,
+     "FY2024": 886.2
+    },
+    "total_assets": {
+     "FY2026": 12270.04,
+     "FY2025": 7860.83,
+     "FY2024": 6424.16
+    },
+    "net_worth": {
+     "FY2026": 5369.08,
+     "FY2025": 4350.48,
+     "FY2024": 3313.65
+    }
+   }
+  },
+  "fareye_drhp": {
+   "company": "Fareye Technologies Limited",
+   "document_type": "DRHP",
+   "filing_date": "2026-12-28",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/fareye-technologies-limited-drhp_106536.html",
+   "risk_factors": 79,
+   "statement_pages": [
+    87,
+    86,
+    407
+   ],
+   "unit": "₹ million",
+   "figures": {
+    "revenue": {
+     "FY2026": 2465.83,
+     "FY2025": 1979.32,
+     "FY2024": 1571.65
+    },
+    "total_income": {
+     "FY2026": 2653.94,
+     "FY2025": 2184.53,
+     "FY2024": 1797.22
+    },
+    "pbt": {
+     "FY2026": -136.25,
+     "FY2025": -521.27,
+     "FY2024": -891.79
+    },
+    "pat": {
+     "FY2026": -94.12,
+     "FY2025": -521.27,
+     "FY2024": -891.79
+    },
+    "total_assets": {
+     "FY2026": 3905.27,
+     "FY2025": 3565.11,
+     "FY2024": 3851.34
+    },
+    "total_equity": {
+     "FY2026": 2753.07,
+     "FY2025": 2730.49,
+     "FY2024": 3109.5
+    },
+    "net_worth": {
+     "FY2026": 2724.03,
+     "FY2025": 2722.71,
+     "FY2024": 3104.95
+    }
+   }
+  },
+  "acko_drhp": {
+   "company": "Acko Technology & Services Limited",
+   "document_type": "DRHP",
+   "filing_date": "2026-12-21",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/acko-technology-and-services-limited-drhp_106477.html",
+   "risk_factors": 88,
+   "statement_pages": [
+    95,
+    94,
+    179
+   ],
+   "unit": "₹ million",
+   "figures": {
+    "total_income": {
+     "FY2026": 29534.96,
+     "FY2025": 22746.86,
+     "FY2024": 17807.8
+    },
+    "pbt": {
+     "FY2026": -2259.33,
+     "FY2025": -3217.95,
+     "FY2024": -4246.97
+    },
+    "pat": {
+     "FY2026": -2259.33,
+     "FY2025": -3217.95,
+     "FY2024": -4246.97
+    },
+    "total_assets": {
+     "FY2026": 50340.91,
+     "FY2025": 46037.19,
+     "FY2024": 43948.97
+    },
+    "total_equity": {
+     "FY2026": 18098.36,
+     "FY2025": 20414.09,
+     "FY2024": 22862.43
+    },
+    "net_worth": {
+     "FY2026": 18733.87,
+     "FY2025": 20146.75,
+     "FY2024": 22981.94
+    }
+   }
+  },
+  "nlc_drhp": {
+   "company": "NLC India Renewables Limited",
+   "document_type": "DRHP",
+   "filing_date": "2026-11-18",
+   "source": "https://www.sebi.gov.in/filings/public-issues/nov-2026/nlc-india-renewables-limited-drhp_97166.html",
+   "risk_factors": 80,
+   "statement_pages": [
+    77,
+    76,
+    375
+   ],
+   "unit": "₹ million",
+   "figures": {
+    "revenue": {
+     "FY2026": 1726.41
+    },
+    "total_income": {
+     "FY2026": 1973.72,
+     "FY2025": 0.03,
+     "FY2024": 0.01
+    },
+    "pbt": {
+     "FY2026": 661.94,
+     "FY2025": -25.97,
+     "FY2024": -0.62
+    },
+    "pat": {
+     "FY2026": 454.24,
+     "FY2025": -25.65,
+     "FY2024": -0.62
+    },
+    "total_assets": {
+     "FY2026": 72097.91,
+     "FY2025": 3075.28,
+     "FY2024": 0.72
+    },
+    "total_equity": {
+     "FY2026": 31718.15,
+     "FY2025": 1171.23,
+     "FY2024": 0.38
+    },
+    "net_worth": {
+     "FY2026": 31630.61,
+     "FY2025": 1171.23,
+     "FY2024": 0.38
+    }
+   }
+  },
+  "razorpay_drhp": {
+   "company": "Razorpay Software Limited",
+   "document_type": "DRHP",
+   "filing_date": "2026-12-02",
+   "source": "https://www.sebi.gov.in/filings/public-issues/dec-2026/razorpay-software-limited-udrhp-i_83084.html",
+   "risk_factors": 73,
+   "statement_pages": [
+    98,
+    96
+   ],
+   "unit": "₹ million",
+   "figures": {
+    "revenue": {
+     "FY2026": 44007.33,
+     "FY2025": 37637.3,
+     "FY2024": 22961.88
+    },
+    "total_income": {
+     "FY2026": 44559.69,
+     "FY2025": 39130.02,
+     "FY2024": 24646.49
+    },
+    "pbt": {
+     "FY2026": -4031.31,
+     "FY2025": -12285.93,
+     "FY2024": -11595.07
+    },
+    "pat": {
+     "FY2026": -3919.42,
+     "FY2025": -12252.5,
+     "FY2024": -11409.73
+    },
+    "total_assets": {
+     "FY2026": 53305.76,
+     "FY2025": 58498.76,
+     "FY2024": 56419.39
+    },
+    "total_equity": {
+     "FY2026": 20185.93,
+     "FY2025": 23885.24,
+     "FY2024": 35461.14
+    }
+   }
+  }
+ }
+}

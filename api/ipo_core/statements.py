@@ -10,10 +10,11 @@ from typing import Any, Dict, List, Optional
 
 from .figures import strict_concept
 
-_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+# A narrow column can break a month in two ("Marc" / "h 31, 2026"), so spaces are allowed inside it
+_MONTHS = "|".join(r"\s?".join(m) for m in "January February March April May June July August September October November December".split())
 _TITLES = {"profit_and_loss": r"profit (?:and|&) loss", "balance_sheet": r"assets (?:and|&) liabilities|balance sheet|financial position"}
 _OTHER_ENTITY = re.compile(r"pro ?-?forma|standalone|subsidiar|associate|joint venture|holding company", re.I)
-_PERIOD = re.compile(rf"\b(?:({_MONTHS})\s+\d{{1,2}}\s*,?|fiscal(?: year)?|fy)\s*(20\d{{2}})\b", re.I)
+_PERIOD = re.compile(rf"\b(?:(?:\d{{1,2}}(?:st|nd|rd|th)\s+)?({_MONTHS})(?:\s+\d{{1,2}}\b(?!\d))?\s*,?|fiscal(?: year)?|fy)\s*(20\d{{2}})\b", re.I)
 _NUMBER = re.compile(r"\(?-?\d[\d,]*(?:\.\d+)?\)?|[-–—]")
 _MIN_CONCEPTS = {"profit_and_loss": 2, "balance_sheet": 1}
 
@@ -35,7 +36,7 @@ def _read(lines: List[str]) -> Optional[List[List[str]]]:
         return None
     header = " ".join(lines[:first])
     header = header[header.lower().find("particulars") + 11:] if "particulars" in header.lower() else header
-    periods = [f"{m.group(1).title()} {m.group(2)}" if m.group(1) else f"Fiscal {m.group(2)}" for m in _PERIOD.finditer(header)]
+    periods = [f"{''.join(m.group(1).split()).title()} {m.group(2)}" if m.group(1) else f"Fiscal {m.group(2)}" for m in _PERIOD.finditer(header)]
     n = len(periods)
     if n < 2 or len(set(periods)) != n or n != len(re.findall(r"\b20\d{2}\b", header)):
         return None
@@ -50,7 +51,10 @@ def _read(lines: List[str]) -> Optional[List[List[str]]]:
             if len(values) == n + 1 and re.fullmatch(r"\d{1,2}", values[0]):
                 values = values[1:]  # a note reference
             # A heading can sit directly above a label, and a long label wraps, so try the nearest line first
-            name = next((" ".join(label[-k:]) for k in (1, 2, 3) if label and strict_concept(" ".join(label[-k:]))), None)
+            name = next((" ".join(label[-k:]) for k in (1, 2, 3) if label and strict_concept(" ".join(label[-k:]))
+                         and not label[-k:][0][0].islower()), None)  # a small first letter means the label began higher up
+            if name and re.search(r"comprehensive", " ".join(label[-3:]), re.I):
+                name = None  # the end of "Total comprehensive profit/(loss) for the year"
             if name and len(values) == n:
                 rows.append([name] + values)
             label = []
