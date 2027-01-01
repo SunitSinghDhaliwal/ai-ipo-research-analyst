@@ -1,0 +1,12 @@
+# Secrets must never be copied into an image
+.env
+.env.*
+!.env.example
+.git
+.venv
+venv
+**/__pycache__
+.DS_Store
+data/raw
+data/vectorstore/maharashtra_oil_extractions*
+evals/results
